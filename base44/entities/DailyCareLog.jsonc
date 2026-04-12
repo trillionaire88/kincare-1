@@ -1,0 +1,74 @@
+{
+  "name": "DailyCareLog",
+  "type": "object",
+  "properties": {
+    "child_id": {
+      "type": "string",
+      "title": "Child"
+    },
+    "log_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Date"
+    },
+    "overall_status": {
+      "type": "string",
+      "enum": [
+        "settled",
+        "unsettled",
+        "good_day",
+        "difficult_day",
+        "crisis_moment"
+      ],
+      "title": "How Was Today"
+    },
+    "sleep_quality": {
+      "type": "string",
+      "enum": [
+        "good",
+        "fair",
+        "poor",
+        "no_sleep"
+      ],
+      "title": "Sleep Quality"
+    },
+    "sleep_hours": {
+      "type": "number",
+      "title": "Sleep Hours"
+    },
+    "eating_status": {
+      "type": "string",
+      "enum": [
+        "good",
+        "fair",
+        "poor"
+      ],
+      "title": "Eating"
+    },
+    "school_attended": {
+      "type": "boolean",
+      "title": "Attended School"
+    },
+    "school_absence_reason": {
+      "type": "string",
+      "title": "Absence Reason"
+    },
+    "mood_description": {
+      "type": "string",
+      "title": "Mood & Emotional State"
+    },
+    "notable_events": {
+      "type": "string",
+      "title": "Notable Events or Behaviours"
+    },
+    "concerns": {
+      "type": "string",
+      "title": "Any Concerns"
+    }
+  },
+  "required": [
+    "child_id",
+    "log_date",
+    "overall_status"
+  ]
+}

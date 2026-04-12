@@ -1,0 +1,49 @@
+{
+  "name": "ThingsAboutMe",
+  "type": "object",
+  "properties": {
+    "child_id": {
+      "type": "string",
+      "title": "Child"
+    },
+    "loves": {
+      "type": "string",
+      "title": "What I Love"
+    },
+    "finds_hard": {
+      "type": "string",
+      "title": "What I Find Hard"
+    },
+    "what_helps_when_upset": {
+      "type": "string",
+      "title": "What Helps When I'm Upset"
+    },
+    "proud_of": {
+      "type": "string",
+      "title": "What I'm Proud Of"
+    },
+    "favourite_foods": {
+      "type": "string",
+      "title": "My Favourite Foods"
+    },
+    "food_allergies": {
+      "type": "string",
+      "title": "Allergies to Watch"
+    },
+    "bedtime_routine": {
+      "type": "string",
+      "title": "What Bedtime Looks Like"
+    },
+    "morning_routine": {
+      "type": "string",
+      "title": "Morning Routine"
+    },
+    "comfort_items": {
+      "type": "string",
+      "title": "Comfort Items"
+    }
+  },
+  "required": [
+    "child_id"
+  ]
+}

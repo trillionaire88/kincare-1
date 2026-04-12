@@ -1,0 +1,32 @@
+{
+  "name": "HouseholdMember",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Full Name"
+    },
+    "dob": {
+      "type": "string",
+      "format": "date",
+      "title": "Date of Birth"
+    },
+    "relationship": {
+      "type": "string",
+      "title": "Relationship to Carer"
+    },
+    "wwc_number": {
+      "type": "string",
+      "title": "Working With Children Check Number"
+    },
+    "wwc_expiry_date": {
+      "type": "string",
+      "format": "date",
+      "title": "WWC Expiry Date"
+    }
+  },
+  "required": [
+    "name",
+    "relationship"
+  ]
+}

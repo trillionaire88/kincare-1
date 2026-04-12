@@ -1,0 +1,86 @@
+import { useState } from "react";
+import { base44 } from "@/api/base44Client";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Plus } from "lucide-react";
+
+export default function AddChildDialog({ onChildAdded }) {
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({
+    first_name: "", last_name: "", preferred_name: "", dob: "",
+    placement_start_date: "", placement_type: "long_term", status: "active",
+  });
+
+  const updateField = (field, value) => setForm((prev) => ({ ...prev, [field]: value }));
+
+  const handleSave = async () => {
+    if (!form.first_name || !form.last_name || !form.dob) return;
+    setSaving(true);
+    await base44.entities.Child.create(form);
+    setSaving(false);
+    setOpen(false);
+    setForm({ first_name: "", last_name: "", preferred_name: "", dob: "", placement_start_date: "", placement_type: "long_term", status: "active" });
+    onChildAdded?.();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm" className="gap-1.5">
+          <Plus className="w-4 h-4" /> Add Child
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Add a Child to Your Care</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 mt-2">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label className="text-xs">First Name *</Label>
+              <Input value={form.first_name} onChange={(e) => updateField("first_name", e.target.value)} />
+            </div>
+            <div>
+              <Label className="text-xs">Last Name *</Label>
+              <Input value={form.last_name} onChange={(e) => updateField("last_name", e.target.value)} />
+            </div>
+          </div>
+          <div>
+            <Label className="text-xs">Preferred Name</Label>
+            <Input value={form.preferred_name} onChange={(e) => updateField("preferred_name", e.target.value)} placeholder="What do they like to be called?" />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label className="text-xs">Date of Birth *</Label>
+              <Input type="date" value={form.dob} onChange={(e) => updateField("dob", e.target.value)} />
+            </div>
+            <div>
+              <Label className="text-xs">Placement Start</Label>
+              <Input type="date" value={form.placement_start_date} onChange={(e) => updateField("placement_start_date", e.target.value)} />
+            </div>
+          </div>
+          <div>
+            <Label className="text-xs">Placement Type</Label>
+            <Select value={form.placement_type} onValueChange={(v) => updateField("placement_type", v)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="emergency">Emergency</SelectItem>
+                <SelectItem value="short_term">Short Term</SelectItem>
+                <SelectItem value="long_term">Long Term</SelectItem>
+                <SelectItem value="permanent">Permanent</SelectItem>
+                <SelectItem value="respite">Respite</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <Button onClick={handleSave} disabled={!form.first_name || !form.last_name || !form.dob || saving} className="w-full">
+            {saving ? "Adding..." : "Add Child"}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

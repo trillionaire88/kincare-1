@@ -1,0 +1,56 @@
+{
+  "name": "HealthAppointment",
+  "type": "object",
+  "properties": {
+    "child_id": {
+      "type": "string",
+      "title": "Child"
+    },
+    "provider_name": {
+      "type": "string",
+      "title": "Provider Name"
+    },
+    "specialty": {
+      "type": "string",
+      "title": "Specialty"
+    },
+    "appointment_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Date"
+    },
+    "appointment_time": {
+      "type": "string",
+      "title": "Time"
+    },
+    "location": {
+      "type": "string",
+      "title": "Location"
+    },
+    "transport_arranged": {
+      "type": "boolean",
+      "title": "Transport Arranged"
+    },
+    "purpose": {
+      "type": "string",
+      "title": "Purpose"
+    },
+    "outcome_notes": {
+      "type": "string",
+      "title": "Outcome Notes"
+    },
+    "referrals": {
+      "type": "string",
+      "title": "Referrals Made"
+    },
+    "follow_up_required": {
+      "type": "boolean",
+      "title": "Follow-up Required"
+    }
+  },
+  "required": [
+    "child_id",
+    "provider_name",
+    "appointment_date"
+  ]
+}

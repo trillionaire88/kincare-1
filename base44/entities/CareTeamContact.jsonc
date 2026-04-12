@@ -1,0 +1,56 @@
+{
+  "name": "CareTeamContact",
+  "type": "object",
+  "properties": {
+    "child_id": {
+      "type": "string",
+      "title": "Child"
+    },
+    "name": {
+      "type": "string",
+      "title": "Name"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "caseworker",
+        "therapist",
+        "gp",
+        "specialist",
+        "teacher",
+        "support_worker",
+        "legal_rep",
+        "cultural_support",
+        "respite_carer",
+        "birth_family",
+        "other"
+      ],
+      "title": "Role"
+    },
+    "organisation": {
+      "type": "string",
+      "title": "Organisation"
+    },
+    "phone": {
+      "type": "string",
+      "title": "Phone"
+    },
+    "email": {
+      "type": "string",
+      "title": "Email"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    },
+    "is_emergency_contact": {
+      "type": "boolean",
+      "title": "Emergency Contact"
+    }
+  },
+  "required": [
+    "child_id",
+    "name",
+    "role"
+  ]
+}

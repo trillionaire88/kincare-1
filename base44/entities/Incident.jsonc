@@ -1,0 +1,72 @@
+{
+  "name": "Incident",
+  "type": "object",
+  "properties": {
+    "child_id": {
+      "type": "string",
+      "title": "Child"
+    },
+    "incident_type": {
+      "type": "string",
+      "enum": [
+        "behavioural_crisis",
+        "physical_incident",
+        "self_harm",
+        "runaway",
+        "disclosure",
+        "medical_emergency",
+        "property_damage",
+        "other"
+      ],
+      "title": "Incident Type"
+    },
+    "occurred_at": {
+      "type": "string",
+      "title": "When It Occurred"
+    },
+    "description": {
+      "type": "string",
+      "title": "What Happened"
+    },
+    "who_was_present": {
+      "type": "string",
+      "title": "Who Was Present"
+    },
+    "response_taken": {
+      "type": "string",
+      "title": "Response/Action Taken"
+    },
+    "who_was_notified": {
+      "type": "string",
+      "title": "Who Was Notified"
+    },
+    "statutory_report_required": {
+      "type": "boolean",
+      "title": "Statutory Report Required"
+    },
+    "statutory_report_lodged_at": {
+      "type": "string",
+      "title": "Report Lodged At"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "title": "Severity"
+    },
+    "is_locked": {
+      "type": "boolean",
+      "title": "Record Locked"
+    }
+  },
+  "required": [
+    "child_id",
+    "incident_type",
+    "occurred_at",
+    "description"
+  ]
+}

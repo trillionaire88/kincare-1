@@ -1,0 +1,59 @@
+{
+  "name": "CourtDate",
+  "type": "object",
+  "properties": {
+    "child_id": {
+      "type": "string",
+      "title": "Child"
+    },
+    "court_name": {
+      "type": "string",
+      "title": "Court Name"
+    },
+    "hearing_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Hearing Date"
+    },
+    "hearing_time": {
+      "type": "string",
+      "title": "Hearing Time"
+    },
+    "location": {
+      "type": "string",
+      "title": "Location"
+    },
+    "matter_type": {
+      "type": "string",
+      "enum": [
+        "care_and_protection",
+        "parenting_orders",
+        "contact_orders",
+        "variation_application",
+        "other"
+      ],
+      "title": "Matter Type"
+    },
+    "current_orders_summary": {
+      "type": "string",
+      "title": "Current Orders Summary"
+    },
+    "what_being_sought": {
+      "type": "string",
+      "title": "What Is Being Sought"
+    },
+    "legal_representatives": {
+      "type": "string",
+      "title": "Legal Representatives"
+    },
+    "outcome_notes": {
+      "type": "string",
+      "title": "Outcome Notes"
+    }
+  },
+  "required": [
+    "child_id",
+    "court_name",
+    "hearing_date"
+  ]
+}

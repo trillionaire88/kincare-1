@@ -1,0 +1,36 @@
+{
+  "name": "CaseworkerNote",
+  "type": "object",
+  "properties": {
+    "child_id": {
+      "type": "string",
+      "title": "Child"
+    },
+    "communication_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Date"
+    },
+    "initiated_by": {
+      "type": "string",
+      "enum": [
+        "carer",
+        "caseworker"
+      ],
+      "title": "Initiated By"
+    },
+    "discussion_summary": {
+      "type": "string",
+      "title": "Discussion Summary"
+    },
+    "actions_agreed": {
+      "type": "string",
+      "title": "Actions Agreed"
+    }
+  },
+  "required": [
+    "child_id",
+    "communication_date",
+    "discussion_summary"
+  ]
+}

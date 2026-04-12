@@ -1,0 +1,52 @@
+{
+  "name": "LifeStoryChapter",
+  "type": "object",
+  "properties": {
+    "child_id": {
+      "type": "string",
+      "title": "Child"
+    },
+    "chapter_type": {
+      "type": "string",
+      "enum": [
+        "birth_story",
+        "early_years",
+        "important_people",
+        "places_lived",
+        "important_events",
+        "proud_of",
+        "good_at",
+        "loves_and_dislikes",
+        "hopes_and_dreams",
+        "carer_farewell",
+        "custom"
+      ],
+      "title": "Chapter Type"
+    },
+    "title": {
+      "type": "string",
+      "title": "Chapter Title"
+    },
+    "content": {
+      "type": "string",
+      "title": "Content"
+    },
+    "date_range": {
+      "type": "string",
+      "title": "Date Range"
+    },
+    "photos": {
+      "type": "string",
+      "title": "Photo URLs (comma separated)"
+    },
+    "sort_order": {
+      "type": "number",
+      "title": "Sort Order"
+    }
+  },
+  "required": [
+    "child_id",
+    "title",
+    "content"
+  ]
+}

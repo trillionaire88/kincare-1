@@ -1,0 +1,44 @@
+{
+  "name": "MemoryBoxItem",
+  "type": "object",
+  "properties": {
+    "child_id": {
+      "type": "string",
+      "title": "Child"
+    },
+    "item_type": {
+      "type": "string",
+      "enum": [
+        "photo",
+        "artwork",
+        "certificate",
+        "milestone",
+        "special_occasion",
+        "other"
+      ],
+      "title": "Item Type"
+    },
+    "file_url": {
+      "type": "string",
+      "title": "File"
+    },
+    "date_of_item": {
+      "type": "string",
+      "format": "date",
+      "title": "Date"
+    },
+    "caption": {
+      "type": "string",
+      "title": "Caption"
+    },
+    "who_was_there": {
+      "type": "string",
+      "title": "Who Was There"
+    }
+  },
+  "required": [
+    "child_id",
+    "item_type",
+    "caption"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "name": "CarerWellbeing",
+  "type": "object",
+  "properties": {
+    "week_commencing": {
+      "type": "string",
+      "format": "date",
+      "title": "Week Commencing"
+    },
+    "overall_score": {
+      "type": "number",
+      "title": "Overall Score (1-10)"
+    },
+    "support_adequate": {
+      "type": "boolean",
+      "title": "Support Is Adequate"
+    },
+    "placement_sustainable": {
+      "type": "boolean",
+      "title": "Placement Sustainable"
+    },
+    "what_is_needed": {
+      "type": "string",
+      "title": "What Do You Need"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Private Notes"
+    }
+  },
+  "required": [
+    "week_commencing",
+    "overall_score"
+  ]
+}

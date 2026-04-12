@@ -1,0 +1,64 @@
+{
+  "name": "Medication",
+  "type": "object",
+  "properties": {
+    "child_id": {
+      "type": "string",
+      "title": "Child"
+    },
+    "name": {
+      "type": "string",
+      "title": "Medication Name"
+    },
+    "dose": {
+      "type": "string",
+      "title": "Dose"
+    },
+    "frequency": {
+      "type": "string",
+      "title": "Frequency"
+    },
+    "times": {
+      "type": "string",
+      "title": "Times (e.g. 8am, 8pm)"
+    },
+    "route": {
+      "type": "string",
+      "enum": [
+        "oral",
+        "topical",
+        "inhaled",
+        "injection",
+        "other"
+      ],
+      "title": "Route"
+    },
+    "prescribing_doctor": {
+      "type": "string",
+      "title": "Prescribing Doctor"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Start Date"
+    },
+    "stock_count": {
+      "type": "number",
+      "title": "Current Stock (doses)"
+    },
+    "special_instructions": {
+      "type": "string",
+      "title": "Special Instructions"
+    },
+    "is_active": {
+      "type": "boolean",
+      "title": "Currently Active"
+    }
+  },
+  "required": [
+    "child_id",
+    "name",
+    "dose",
+    "frequency"
+  ]
+}

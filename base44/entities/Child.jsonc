@@ -1,0 +1,149 @@
+{
+  "name": "Child",
+  "type": "object",
+  "properties": {
+    "first_name": {
+      "type": "string",
+      "title": "First Name"
+    },
+    "preferred_name": {
+      "type": "string",
+      "title": "Preferred Name"
+    },
+    "last_name": {
+      "type": "string",
+      "title": "Last Name"
+    },
+    "dob": {
+      "type": "string",
+      "format": "date",
+      "title": "Date of Birth"
+    },
+    "place_of_birth": {
+      "type": "string",
+      "title": "Place of Birth"
+    },
+    "cultural_background": {
+      "type": "string",
+      "title": "Cultural Background"
+    },
+    "faith_tradition": {
+      "type": "string",
+      "title": "Faith Tradition"
+    },
+    "languages": {
+      "type": "string",
+      "title": "Languages Spoken"
+    },
+    "photo_url": {
+      "type": "string",
+      "title": "Photo"
+    },
+    "placement_start_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Placement Start Date"
+    },
+    "placement_type": {
+      "type": "string",
+      "enum": [
+        "emergency",
+        "short_term",
+        "long_term",
+        "permanent",
+        "respite"
+      ],
+      "title": "Placement Type"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "respite_away",
+        "transitioning",
+        "exited"
+      ],
+      "title": "Status"
+    },
+    "blood_type": {
+      "type": "string",
+      "enum": [
+        "A+",
+        "A-",
+        "B+",
+        "B-",
+        "AB+",
+        "AB-",
+        "O+",
+        "O-",
+        "Unknown"
+      ],
+      "title": "Blood Type"
+    },
+    "allergies": {
+      "type": "string",
+      "title": "Allergies (comma separated)"
+    },
+    "chronic_conditions": {
+      "type": "string",
+      "title": "Chronic Health Conditions"
+    },
+    "disability_needs": {
+      "type": "string",
+      "title": "Disability & Additional Needs"
+    },
+    "medicare_number": {
+      "type": "string",
+      "title": "Medicare Number"
+    },
+    "gp_name": {
+      "type": "string",
+      "title": "GP Name"
+    },
+    "gp_clinic": {
+      "type": "string",
+      "title": "GP Clinic"
+    },
+    "gp_phone": {
+      "type": "string",
+      "title": "GP Phone"
+    },
+    "school_name": {
+      "type": "string",
+      "title": "School Name"
+    },
+    "school_year": {
+      "type": "string",
+      "title": "Year Level"
+    },
+    "school_teacher": {
+      "type": "string",
+      "title": "Key Teacher"
+    },
+    "caseworker_name": {
+      "type": "string",
+      "title": "Assigned Caseworker"
+    },
+    "caseworker_phone": {
+      "type": "string",
+      "title": "Caseworker Phone"
+    },
+    "agency_name": {
+      "type": "string",
+      "title": "Agency Name"
+    },
+    "agency_after_hours": {
+      "type": "string",
+      "title": "Agency After-Hours Number"
+    },
+    "physical_description": {
+      "type": "string",
+      "title": "Physical Description"
+    }
+  },
+  "required": [
+    "first_name",
+    "last_name",
+    "dob"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "name": "ContactVisit",
+  "type": "object",
+  "properties": {
+    "child_id": {
+      "type": "string",
+      "title": "Child"
+    },
+    "visit_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Visit Date"
+    },
+    "visit_time": {
+      "type": "string",
+      "title": "Visit Time"
+    },
+    "location": {
+      "type": "string",
+      "title": "Location"
+    },
+    "attendees": {
+      "type": "string",
+      "title": "Who Attended"
+    },
+    "supervisor_name": {
+      "type": "string",
+      "title": "Supervisor"
+    },
+    "duration_minutes": {
+      "type": "number",
+      "title": "Duration (minutes)"
+    },
+    "child_before": {
+      "type": "string",
+      "title": "Child Before Visit"
+    },
+    "child_during": {
+      "type": "string",
+      "title": "Child During Visit"
+    },
+    "child_after": {
+      "type": "string",
+      "title": "Child After Visit"
+    },
+    "concerns": {
+      "type": "string",
+      "title": "Concerns"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "child_id",
+    "visit_date"
+  ]
+}

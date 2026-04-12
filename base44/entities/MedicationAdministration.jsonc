@@ -1,0 +1,31 @@
+{
+  "name": "MedicationAdministration",
+  "type": "object",
+  "properties": {
+    "medication_id": {
+      "type": "string",
+      "title": "Medication"
+    },
+    "child_id": {
+      "type": "string",
+      "title": "Child"
+    },
+    "administered_at": {
+      "type": "string",
+      "title": "Administered At"
+    },
+    "was_refused": {
+      "type": "boolean",
+      "title": "Was Refused"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "medication_id",
+    "child_id",
+    "administered_at"
+  ]
+}
