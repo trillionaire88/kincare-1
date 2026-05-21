@@ -39,6 +39,11 @@ export default function AddChildDialog({ onChildAdded }) {
           <DialogTitle>Add a Child to Your Care</DialogTitle>
         </DialogHeader>
         <div className="space-y-4 mt-2">
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
+            <p className="text-[11px] text-amber-900">
+              <strong>Important:</strong> Only add a child if you have legal authority as their carer or guardian to manage their records. All information is stored securely and privately.
+            </p>
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label className="text-xs">First Name *</Label>

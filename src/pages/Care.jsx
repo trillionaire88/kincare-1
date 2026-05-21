@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Pill, Calendar, AlertTriangle, Activity, Plus, Check, Clock } from "lucide-react";
 import moment from "moment";
+import HealthDisclaimer from "../components/HealthDisclaimer";
 
 export default function Care() {
   const [children, setChildren] = useState([]);
@@ -54,6 +55,7 @@ export default function Care() {
   return (
     <div className="pb-4">
       <ChildContext children={children} selectedChildId={selectedChildId} onChildChange={setSelectedChildId} />
+      <HealthDisclaimer />
       <Tabs value={tab} onValueChange={setTab} className="mt-3">
         <div className="px-4">
           <TabsList className="w-full grid grid-cols-4 h-10">

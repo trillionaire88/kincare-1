@@ -1,0 +1,104 @@
+import { useState } from "react";
+import { base44 } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
+import { Heart, BookOpen, Activity, Scale, Users, Shield } from "lucide-react";
+
+const STEPS = [
+  {
+    icon: Heart,
+    color: "bg-primary",
+    title: "Welcome to KinCare",
+    body: "KinCare is a secure record-keeping and coordination app for foster carers and kinship carers. It keeps every child's most important information in one portable place — so their story travels with them.",
+  },
+  {
+    icon: Heart,
+    color: "bg-primary",
+    title: "A record that belongs to the child",
+    body: "Children in care often move between placements. KinCare ensures their health history, medications, court dates, and life story are never lost — no matter where they go next.",
+  },
+  {
+    icon: Activity,
+    color: "bg-success",
+    title: "Daily care made easy",
+    body: "Log daily wellbeing, sleep, eating, mood and school attendance in under two minutes. Track medications, appointments, and incidents. Get alerts for upcoming court dates and low medication stock.",
+  },
+  {
+    icon: BookOpen,
+    color: "bg-accent",
+    title: "Preserve their story",
+    body: "The Life Story section helps you capture the moments that matter — photos, milestones, cultural connections, and chapters of their life. This record belongs to the child, forever.",
+  },
+  {
+    icon: Shield,
+    color: "bg-primary",
+    title: "Your information is safe",
+    body: "KinCare stores all records securely with industry-standard encryption. Your data is private and is never sold or shared with advertisers. Read our Privacy Policy in Settings › Legal.",
+    disclaimer: true,
+  },
+];
+
+export default function Onboarding({ onComplete }) {
+  const [step, setStep] = useState(0);
+  const isLast = step === STEPS.length - 1;
+  const current = STEPS[step];
+  const Icon = current.icon;
+
+  const handleComplete = async () => {
+    const user = await base44.auth.me();
+    if (user) {
+      await base44.auth.updateMe({ onboarding_complete: true });
+    }
+    onComplete?.();
+  };
+
+  return (
+    <div className="fixed inset-0 bg-background z-50 flex flex-col">
+      {/* Progress dots */}
+      <div className="flex items-center justify-center gap-2 pt-12 pb-4">
+        {STEPS.map((_, i) => (
+          <div
+            key={i}
+            className={`rounded-full transition-all duration-300 ${
+              i === step ? "w-6 h-2 bg-primary" : i < step ? "w-2 h-2 bg-primary/40" : "w-2 h-2 bg-muted"
+            }`}
+          />
+        ))}
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 flex flex-col items-center justify-center px-8 text-center">
+        <div className={`w-20 h-20 rounded-3xl ${current.color} flex items-center justify-center mb-8 shadow-lg`}>
+          <Icon className="w-10 h-10 text-white" />
+        </div>
+        <h2 className="text-2xl font-bold text-foreground font-merriweather mb-4 leading-tight">{current.title}</h2>
+        <p className="text-base text-muted-foreground leading-relaxed max-w-sm">{current.body}</p>
+        {current.disclaimer && (
+          <div className="mt-4 bg-primary/5 border border-primary/15 rounded-xl p-3 text-left max-w-sm">
+            <p className="text-xs text-muted-foreground">
+              <strong className="text-foreground">Health information disclaimer:</strong> Health records stored in KinCare are for organisational purposes only. Always follow advice from qualified health professionals. In an emergency, call <strong>000</strong>.
+            </p>
+          </div>
+        )}
+      </div>
+
+      {/* Actions */}
+      <div className="px-8 pb-12 space-y-3">
+        <Button
+          className="w-full"
+          size="lg"
+          onClick={isLast ? handleComplete : () => setStep((s) => s + 1)}
+        >
+          {isLast ? "Get Started" : "Next"}
+        </Button>
+        {!isLast && (
+          <button
+            onClick={handleComplete}
+            className="w-full text-sm text-muted-foreground py-2"
+          >
+            Skip
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

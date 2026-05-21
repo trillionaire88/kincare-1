@@ -11,6 +11,12 @@ import LifeStory from './pages/LifeStory';
 import Care from './pages/Care';
 import CourtCase from './pages/CourtCase';
 import Network from './pages/Network';
+import Settings from './pages/Settings';
+import TermsOfService from './pages/TermsOfService';
+import PrivacyPolicy from './pages/PrivacyPolicy';
+import About from './pages/About';
+import Help from './pages/Help';
+import ContactSupport from './pages/ContactSupport';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -44,6 +50,12 @@ const AuthenticatedApp = () => {
         <Route path="/care" element={<Care />} />
         <Route path="/court-case" element={<CourtCase />} />
         <Route path="/network" element={<Network />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/settings/terms" element={<TermsOfService />} />
+        <Route path="/settings/privacy" element={<PrivacyPolicy />} />
+        <Route path="/settings/about" element={<About />} />
+        <Route path="/settings/help" element={<Help />} />
+        <Route path="/settings/contact" element={<ContactSupport />} />
         <Route path="*" element={<PageNotFound />} />
       </Route>
     </Routes>

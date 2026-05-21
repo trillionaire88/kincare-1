@@ -1,0 +1,25 @@
+{
+  "name": "AppFeedback",
+  "type": "object",
+  "properties": {
+    "rating": {
+      "type": "number",
+      "title": "Rating (1-5)"
+    },
+    "message": {
+      "type": "string",
+      "title": "Message"
+    },
+    "app_version": {
+      "type": "string",
+      "title": "App Version"
+    },
+    "submitted_at": {
+      "type": "string",
+      "title": "Submitted At"
+    }
+  },
+  "required": [
+    "rating"
+  ]
+}

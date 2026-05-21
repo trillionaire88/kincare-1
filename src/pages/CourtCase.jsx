@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Scale, MapPin, MessageSquare, FileText, Plus, Clock } from "lucide-react";
 import moment from "moment";
+import LegalDisclaimer from "../components/LegalDisclaimer";
 
 export default function CourtCase() {
   const [children, setChildren] = useState([]);
@@ -49,6 +50,7 @@ export default function CourtCase() {
   return (
     <div className="pb-4">
       <ChildContext children={children} selectedChildId={selectedChildId} onChildChange={setSelectedChildId} />
+      <LegalDisclaimer />
       <Tabs value={tab} onValueChange={setTab} className="mt-3">
         <div className="px-4">
           <TabsList className="w-full grid grid-cols-3 h-10">

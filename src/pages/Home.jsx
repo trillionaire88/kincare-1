@@ -67,6 +67,9 @@ export default function Home() {
           Every child in care deserves a record that travels with them. Start by adding a child to your care.
         </p>
         <AddChildDialog onChildAdded={loadChildren} />
+        <p className="text-[10px] text-muted-foreground mt-8">
+          © 2026 Every Voice Proprietary Limited (ABN 86 768 265 615)
+        </p>
       </div>
     );
   }

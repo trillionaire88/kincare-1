@@ -1,0 +1,315 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { base44 } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  ChevronRight, FileText, Shield, Info, MessageSquare,
+  Star, Trash2, Download, LogOut, Heart
+} from "lucide-react";
+
+const APP_VERSION = "1.0.0";
+
+export default function Settings() {
+  return (
+    <div className="pb-8 space-y-6 px-4 pt-4">
+      {/* Header */}
+      <div>
+        <h1 className="text-2xl font-bold text-foreground font-merriweather">Settings</h1>
+        <p className="text-sm text-muted-foreground mt-1">Manage your account and app preferences</p>
+      </div>
+
+      {/* Legal */}
+      <SettingsSection title="Legal">
+        <SettingsLink to="/settings/terms" icon={FileText} label="Terms of Service" />
+        <SettingsLink to="/settings/privacy" icon={Shield} label="Privacy Policy" />
+        <SettingsLink to="/settings/about" icon={Info} label="About KinCare" />
+      </SettingsSection>
+
+      {/* Support */}
+      <SettingsSection title="Support & Feedback">
+        <SettingsLink to="/settings/help" icon={MessageSquare} label="Help & FAQ" />
+        <SettingsLink to="/settings/contact" icon={MessageSquare} label="Contact Support" />
+        <FeedbackItem />
+      </SettingsSection>
+
+      {/* Account */}
+      <SettingsSection title="Account">
+        <ExportDataItem />
+        <DeleteAccountItem />
+        <SettingsRow
+          icon={LogOut}
+          label="Sign Out"
+          onClick={() => base44.auth.logout()}
+          danger
+        />
+      </SettingsSection>
+
+      {/* Footer */}
+      <div className="text-center pt-2 pb-4 space-y-1">
+        <div className="flex items-center justify-center gap-1.5 text-muted-foreground">
+          <Heart className="w-3 h-3 text-primary" />
+          <span className="text-xs">KinCare v{APP_VERSION}</span>
+        </div>
+        <p className="text-[10px] text-muted-foreground">
+          © 2026 Every Voice Proprietary Limited (ABN 86 768 265 615)
+        </p>
+        <p className="text-[10px] text-muted-foreground">
+          Queensland, Australia · legal@everyvoice.com.au
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function SettingsSection({ title, children }) {
+  return (
+    <div>
+      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-1">{title}</p>
+      <div className="bg-card rounded-2xl border border-border divide-y divide-border overflow-hidden">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function SettingsLink({ to, icon: IconComp, label }) {
+  return (
+    <Link to={to} className="flex items-center justify-between px-4 py-3.5 hover:bg-muted/50 transition-colors">
+      <div className="flex items-center gap-3">
+        <IconComp className="w-4 h-4 text-muted-foreground" />
+        <span className="text-sm text-foreground">{label}</span>
+      </div>
+      <ChevronRight className="w-4 h-4 text-muted-foreground" />
+    </Link>
+  );
+}
+
+function SettingsRow({ icon: IconComp, label, onClick, danger }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`w-full flex items-center gap-3 px-4 py-3.5 hover:bg-muted/50 transition-colors text-left ${danger ? "text-destructive" : ""}`}
+    >
+      <IconComp className={`w-4 h-4 ${danger ? "text-destructive" : "text-muted-foreground"}`} />
+      <span className="text-sm">{label}</span>
+    </button>
+  );
+}
+
+function FeedbackItem() {
+  const [open, setOpen] = useState(false);
+  const [rating, setRating] = useState(0);
+  const [message, setMessage] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const handleSubmit = async () => {
+    if (rating === 0) return;
+    setSaving(true);
+    await base44.entities.AppFeedback.create({
+      rating,
+      message,
+      app_version: APP_VERSION,
+      submitted_at: new Date().toISOString(),
+    });
+    setSaving(false);
+    setSubmitted(true);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setRating(0); setMessage(""); setSubmitted(false); } }}>
+      <DialogTrigger asChild>
+        <button className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-muted/50 transition-colors">
+          <div className="flex items-center gap-3">
+            <Star className="w-4 h-4 text-muted-foreground" />
+            <span className="text-sm text-foreground">Rate & Give Feedback</span>
+          </div>
+          <ChevronRight className="w-4 h-4 text-muted-foreground" />
+        </button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader><DialogTitle>Your Feedback</DialogTitle></DialogHeader>
+        {submitted ? (
+          <div className="text-center py-6">
+            <p className="text-4xl mb-3">🙏</p>
+            <p className="text-base font-semibold text-foreground">Thank you!</p>
+            <p className="text-sm text-muted-foreground mt-1">Your feedback helps us improve KinCare.</p>
+            <Button className="mt-4" onClick={() => setOpen(false)}>Close</Button>
+          </div>
+        ) : (
+          <div className="space-y-4 mt-2">
+            <div>
+              <Label className="text-xs mb-2 block">How would you rate KinCare?</Label>
+              <div className="flex gap-2">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button
+                    key={n}
+                    onClick={() => setRating(n)}
+                    className={`text-2xl transition-transform ${n <= rating ? "scale-110" : "opacity-40"}`}
+                    aria-label={`${n} star${n !== 1 ? "s" : ""}`}
+                  >
+                    ⭐
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <Label className="text-xs">Any other thoughts? (optional)</Label>
+              <Textarea
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="What would make KinCare better for you?"
+                className="min-h-[80px] mt-1"
+              />
+            </div>
+            <Button onClick={handleSubmit} disabled={rating === 0 || saving} className="w-full">
+              {saving ? "Sending..." : "Submit Feedback"}
+            </Button>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ExportDataItem() {
+  const [open, setOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  const handleExport = async () => {
+    setExporting(true);
+    const user = await base44.auth.me();
+    const [children, dailyLogs, medications, appointments, incidents, courtDates, visits, chapters, memories] = await Promise.all([
+      base44.entities.Child.list(),
+      base44.entities.DailyCareLog.list("-log_date"),
+      base44.entities.Medication.list(),
+      base44.entities.HealthAppointment.list(),
+      base44.entities.Incident.list(),
+      base44.entities.CourtDate.list(),
+      base44.entities.ContactVisit.list(),
+      base44.entities.LifeStoryChapter.list(),
+      base44.entities.MemoryBoxItem.list(),
+    ]);
+    const exportData = {
+      exported_at: new Date().toISOString(),
+      exported_by: user?.email,
+      children, dailyLogs, medications, appointments, incidents, courtDates, visits, chapters, memories,
+    };
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `kincare-export-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setExporting(false);
+    setOpen(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <button className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-muted/50 transition-colors">
+          <div className="flex items-center gap-3">
+            <Download className="w-4 h-4 text-muted-foreground" />
+            <span className="text-sm text-foreground">Export My Data</span>
+          </div>
+          <ChevronRight className="w-4 h-4 text-muted-foreground" />
+        </button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader><DialogTitle>Export Your Data</DialogTitle></DialogHeader>
+        <div className="space-y-4 mt-2">
+          <p className="text-sm text-muted-foreground">
+            Download all your KinCare data (children, daily logs, medications, appointments, incidents, court dates, contact visits, and life story entries) as a JSON file.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            This is your right under the Australian Privacy Act and GDPR. The file will download to your device and is not sent anywhere.
+          </p>
+          <Button onClick={handleExport} disabled={exporting} className="w-full">
+            {exporting ? "Preparing export…" : "Download My Data"}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function DeleteAccountItem() {
+  const [open, setOpen] = useState(false);
+  const [confirm, setConfirm] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const handleRequest = async () => {
+    if (confirm !== "DELETE") return;
+    setSubmitting(true);
+    const user = await base44.auth.me();
+    await base44.entities.AccountDeletionRequest.create({
+      user_email: user?.email,
+      requested_at: new Date().toISOString(),
+      status: "pending",
+    });
+    setSubmitting(false);
+    setDone(true);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setConfirm(""); setDone(false); } }}>
+      <DialogTrigger asChild>
+        <button className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-muted/50 transition-colors">
+          <div className="flex items-center gap-3">
+            <Trash2 className="w-4 h-4 text-destructive" />
+            <span className="text-sm text-destructive">Delete My Account</span>
+          </div>
+          <ChevronRight className="w-4 h-4 text-muted-foreground" />
+        </button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader><DialogTitle>Delete Account</DialogTitle></DialogHeader>
+        {done ? (
+          <div className="text-center py-6 space-y-3">
+            <p className="text-base font-semibold text-foreground">Request received</p>
+            <p className="text-sm text-muted-foreground">
+              Your account deletion request has been logged. We will permanently delete your account and all associated data within 30 days in accordance with our Privacy Policy.
+            </p>
+            <Button onClick={() => setOpen(false)}>Close</Button>
+          </div>
+        ) : (
+          <div className="space-y-4 mt-2">
+            <div className="bg-destructive/5 border border-destructive/20 rounded-xl p-4">
+              <p className="text-sm font-medium text-destructive mb-1">This cannot be undone</p>
+              <p className="text-xs text-destructive/80">
+                Deleting your account will permanently remove all children's records, daily logs, medical information, court dates, life story entries, and all other data. This data cannot be recovered.
+              </p>
+            </div>
+            <div>
+              <Label className="text-xs">Type DELETE to confirm</Label>
+              <Input
+                className="mt-1"
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+                placeholder="DELETE"
+              />
+            </div>
+            <Button
+              onClick={handleRequest}
+              disabled={confirm !== "DELETE" || submitting}
+              variant="destructive"
+              className="w-full"
+            >
+              {submitting ? "Submitting…" : "Request Account Deletion"}
+            </Button>
+            <p className="text-[10px] text-muted-foreground text-center">
+              [VERIFY-GENERAL: end-to-end account and data deletion pipeline must be completed and verified before store submission]
+            </p>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}

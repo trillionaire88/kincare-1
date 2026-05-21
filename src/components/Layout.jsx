@@ -1,5 +1,8 @@
+import { useState, useEffect } from "react";
 import { Outlet, Link, useLocation } from "react-router-dom";
-import { Home, BookHeart, Heart, Scale, Users } from "lucide-react";
+import { Home, BookHeart, Heart, Scale, Users, Settings } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import Onboarding from "../pages/Onboarding";
 
 const navItems = [
   { path: "/", icon: Home, label: "Home" },
@@ -11,9 +14,38 @@ const navItems = [
 
 export default function Layout() {
   const location = useLocation();
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [onboardingChecked, setOnboardingChecked] = useState(false);
+
+  // Check if user has completed onboarding
+  useEffect(() => {
+    base44.auth.me().then((user) => {
+      if (user && !user.onboarding_complete) {
+        setShowOnboarding(true);
+      }
+      setOnboardingChecked(true);
+    }).catch(() => {
+      setOnboardingChecked(true);
+    });
+  }, []);
+
+  const handleOnboardingComplete = () => {
+    setShowOnboarding(false);
+  };
+
+  if (!onboardingChecked) {
+    return (
+      <div className="fixed inset-0 flex items-center justify-center bg-background">
+        <div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      {/* Onboarding overlay */}
+      {showOnboarding && <Onboarding onComplete={handleOnboardingComplete} />}
+
       {/* Header */}
       <header className="bg-card border-b border-border px-4 py-3 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
@@ -25,6 +57,15 @@ export default function Layout() {
             <p className="text-[10px] text-muted-foreground tracking-wide">Every child deserves a record</p>
           </div>
         </div>
+        <Link
+          to="/settings"
+          aria-label="Settings"
+          className={`p-2 rounded-xl transition-colors ${
+            location.pathname.startsWith("/settings") ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted"
+          }`}
+        >
+          <Settings className="w-5 h-5" />
+        </Link>
       </header>
 
       {/* Main content */}
@@ -33,7 +74,10 @@ export default function Layout() {
       </main>
 
       {/* Bottom Tab Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50">
+      <nav
+        className="fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50"
+        aria-label="Main navigation"
+      >
         <div className="max-w-lg mx-auto flex items-center justify-around py-1.5 px-2">
           {navItems.map((item) => {
             const isActive = item.path === "/"
@@ -46,6 +90,8 @@ export default function Layout() {
               <Link
                 key={item.path}
                 to={item.path}
+                aria-label={item.label}
+                aria-current={isActive ? "page" : undefined}
                 className={`flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl transition-all duration-200 ${
                   isCentre
                     ? isActive
@@ -56,7 +102,7 @@ export default function Layout() {
                       : "text-muted-foreground"
                 }`}
               >
-                <Icon className={`${isCentre ? "w-5 h-5" : "w-5 h-5"} ${isActive && !isCentre ? "stroke-[2.5]" : ""}`} />
+                <Icon className={`w-5 h-5 ${isActive && !isCentre ? "stroke-[2.5]" : ""}`} />
                 <span className={`text-[10px] font-medium ${isCentre && isActive ? "text-primary-foreground" : ""}`}>
                   {item.label}
                 </span>
@@ -64,7 +110,6 @@ export default function Layout() {
             );
           })}
         </div>
-        {/* Safe area spacer for mobile */}
         <div className="h-safe-area-bottom" />
       </nav>
     </div>

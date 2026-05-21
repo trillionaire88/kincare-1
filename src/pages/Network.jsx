@@ -168,6 +168,10 @@ export default function Network() {
           <p className="text-xs text-muted-foreground">
             This is private. Carer wellbeing is inseparable from child wellbeing. Check in with yourself weekly.
           </p>
+          <div className="bg-primary/5 border border-primary/15 rounded-xl p-3">
+            <p className="text-xs text-foreground font-medium mb-1">If you're struggling, support is available.</p>
+            <p className="text-xs text-muted-foreground">Lifeline (24/7): <a href="tel:131114" className="text-primary font-medium">13 11 14</a> · Beyond Blue: <a href="tel:1300224636" className="text-primary font-medium">1300 22 4636</a></p>
+          </div>
           <AddWellbeingDialog onSaved={loadData} />
           {wellbeing.length === 0 ? (
             <EmptyState text="No check-ins yet. Start your first one." />
