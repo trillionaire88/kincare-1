@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
-import { Users, Home, Heart, Shield, Phone, Mail, Plus, AlertCircle } from "lucide-react";
+import { Users, Home, Heart, Shield, Phone, Mail, Plus } from "lucide-react";
 import moment from "moment";
 
 export default function Network() {

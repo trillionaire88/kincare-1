@@ -1,5 +1,5 @@
 import moment from "moment";
-import { AlertCircle, Calendar, Scale, Pill, MapPin, RefreshCw } from "lucide-react";
+import { Calendar, Scale, Pill, MapPin } from "lucide-react";
 
 function getUpcomingItems(courtDates, appointments, medications, contactVisits) {
   const today = moment();

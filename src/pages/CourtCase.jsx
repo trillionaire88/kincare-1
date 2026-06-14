@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Scale, MapPin, MessageSquare, FileText, Plus, Clock } from "lucide-react";
+import { Scale, MapPin, MessageSquare, Plus, Clock } from "lucide-react";
 import moment from "moment";
 import LegalDisclaimer from "../components/LegalDisclaimer";
 

@@ -1,4 +1,4 @@
-import { Calendar, School, Pill, Clock, Scale, MapPin } from "lucide-react";
+import { Calendar, School, Pill, Scale, MapPin } from "lucide-react";
 import moment from "moment";
 
 function getDaysInPlacement(startDate) {

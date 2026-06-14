@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import { Heart, BookOpen, Activity, Scale, Users, Shield } from "lucide-react";
+import { Heart, BookOpen, Activity, Shield } from "lucide-react";
 
 const STEPS = [
   {
