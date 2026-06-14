@@ -1,15 +1,19 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus } from "lucide-react";
+import { Plus, Sparkles } from "lucide-react";
+import { useEntitlements } from "@/lib/useEntitlements";
 
-export default function AddChildDialog({ onChildAdded }) {
+export default function AddChildDialog({ onChildAdded, childCount = 0 }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const { canAddChild, plan } = useEntitlements();
+  const allowed = canAddChild(childCount);
   const [form, setForm] = useState({
     first_name: "", last_name: "", preferred_name: "", dob: "",
     placement_start_date: "", placement_type: "long_term", status: "active",
@@ -36,8 +40,23 @@ export default function AddChildDialog({ onChildAdded }) {
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Add a Child to Your Care</DialogTitle>
+          <DialogTitle>{allowed ? "Add a Child to Your Care" : "Upgrade to add more children"}</DialogTitle>
         </DialogHeader>
+
+        {!allowed ? (
+          <div className="space-y-4 mt-2">
+            <div className="flex items-start gap-3 rounded-xl bg-primary/5 border border-primary/15 p-4">
+              <Sparkles className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+              <p className="text-sm text-foreground">
+                Your {plan.name} plan supports one child. Upgrade to Pro to keep records for
+                an unlimited number of children in your care.
+              </p>
+            </div>
+            <Button asChild className="w-full">
+              <Link to="/pricing" onClick={() => setOpen(false)}>See plans</Link>
+            </Button>
+          </div>
+        ) : (
         <div className="space-y-4 mt-2">
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
             <p className="text-[11px] text-amber-900">
@@ -85,6 +104,7 @@ export default function AddChildDialog({ onChildAdded }) {
             {saving ? "Adding..." : "Add Child"}
           </Button>
         </div>
+        )}
       </DialogContent>
     </Dialog>
   );

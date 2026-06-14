@@ -15,6 +15,33 @@
       "type": "boolean",
       "title": "Onboarding Complete",
       "default": false
+    },
+    "plan": {
+      "type": "string",
+      "enum": [
+        "free",
+        "pro",
+        "org"
+      ],
+      "default": "free",
+      "title": "Subscription Plan"
+    },
+    "stripe_customer_id": {
+      "type": "string",
+      "title": "Stripe Customer ID"
+    },
+    "subscription_status": {
+      "type": "string",
+      "title": "Subscription Status"
+    },
+    "terms_accepted_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Terms Accepted At"
+    },
+    "terms_version": {
+      "type": "string",
+      "title": "Accepted Terms Version"
     }
   }
 }

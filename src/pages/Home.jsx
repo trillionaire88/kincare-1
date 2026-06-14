@@ -66,7 +66,7 @@ export default function Home() {
         <p className="text-sm text-muted-foreground mb-6 max-w-xs">
           Every child in care deserves a record that travels with them. Start by adding a child to your care.
         </p>
-        <AddChildDialog onChildAdded={loadChildren} />
+        <AddChildDialog onChildAdded={loadChildren} childCount={children.length} />
         <p className="text-[10px] text-muted-foreground mt-8">
           © 2026 Every Voice Proprietary Limited (ABN 86 768 265 615)
         </p>
@@ -81,7 +81,7 @@ export default function Home() {
         <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
           Children in Care
         </h2>
-        <AddChildDialog onChildAdded={loadChildren} />
+        <AddChildDialog onChildAdded={loadChildren} childCount={children.length} />
       </div>
       
       <ChildSelector
