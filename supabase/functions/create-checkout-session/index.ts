@@ -1,0 +1,65 @@
+// Supabase Edge Function: create a Stripe Checkout Session (server-side).
+//
+// The SECRET key never reaches the client. The caller must be authenticated;
+// we resolve their user from the JWT and create (or reuse) a Stripe customer.
+// Prices are in AUD. Entitlement is granted by the webhook, NOT this redirect.
+//
+// Required secrets (set with `supabase secrets set ...`):
+//   STRIPE_SECRET_KEY        - Stripe secret key (sk_test_… / sk_live_…)
+//   STRIPE_PRICE_PRO         - Stripe Price id for the Pro plan (AUD, recurring)
+//   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_ANON_KEY - injected by Supabase
+import Stripe from 'https://esm.sh/stripe@16?target=deno'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+}
+
+const PRICE_BY_PLAN: Record<string, string | undefined> = {
+  pro: Deno.env.get('STRIPE_PRICE_PRO'),
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
+  try {
+    const secret = Deno.env.get('STRIPE_SECRET_KEY')
+    if (!secret) throw new Error('STRIPE_SECRET_KEY not configured')
+    const stripe = new Stripe(secret, { apiVersion: '2024-06-20' })
+
+    // Identify the calling user from their Supabase JWT.
+    const authHeader = req.headers.get('Authorization') ?? ''
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_ANON_KEY')!,
+      { global: { headers: { Authorization: authHeader } } },
+    )
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return new Response(JSON.stringify({ error: 'Not authenticated' }), { status: 401, headers: { ...cors, 'Content-Type': 'application/json' } })
+
+    const { plan, successUrl, cancelUrl } = await req.json()
+    const price = PRICE_BY_PLAN[plan]
+    if (!price) throw new Error(`No Stripe price configured for plan "${plan}"`)
+
+    const session = await stripe.checkout.sessions.create({
+      mode: 'subscription',
+      line_items: [{ price, quantity: 1 }],
+      currency: 'aud',
+      customer_email: user.email,
+      client_reference_id: user.id,
+      metadata: { user_id: user.id, plan },
+      success_url: successUrl,
+      cancel_url: cancelUrl,
+    })
+
+    return new Response(JSON.stringify({ url: session.url }), {
+      headers: { ...cors, 'Content-Type': 'application/json' },
+    })
+  } catch (err) {
+    return new Response(JSON.stringify({ error: String(err?.message ?? err) }), {
+      status: 400,
+      headers: { ...cors, 'Content-Type': 'application/json' },
+    })
+  }
+})

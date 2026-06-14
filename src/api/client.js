@@ -31,7 +31,7 @@ function requireBackend() {
 }
 
 // Map an order string ("-created_date" => desc, "sort_order" => asc).
-function parseOrder(order) {
+export function parseOrder(order) {
   if (!order) return null
   const desc = order.startsWith('-')
   return { col: desc ? order.slice(1) : order, ascending: !desc }
