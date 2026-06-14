@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { User } from "lucide-react";
 
@@ -11,7 +11,7 @@ export default function ChildContext({ selectedChildId, onChildChange, children:
       setChildren(childrenProp);
       return;
     }
-    base44.entities.Child.list("-created_date").then((data) => {
+    api.entities.Child.list("-created_date").then((data) => {
       setChildren(data);
       if (data.length > 0 && !selectedChildId) {
         onChildChange?.(data[0].id);

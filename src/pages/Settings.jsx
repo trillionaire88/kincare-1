@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -43,7 +43,7 @@ export default function Settings() {
         <SettingsRow
           icon={LogOut}
           label="Sign Out"
-          onClick={() => base44.auth.logout()}
+          onClick={() => api.auth.logout()}
           danger
         />
       </SettingsSection>
@@ -110,7 +110,7 @@ function FeedbackItem() {
   const handleSubmit = async () => {
     if (rating === 0) return;
     setSaving(true);
-    await base44.entities.AppFeedback.create({
+    await api.entities.AppFeedback.create({
       rating,
       message,
       app_version: APP_VERSION,
@@ -182,17 +182,17 @@ function ExportDataItem() {
 
   const handleExport = async () => {
     setExporting(true);
-    const user = await base44.auth.me();
+    const user = await api.auth.me();
     const [children, dailyLogs, medications, appointments, incidents, courtDates, visits, chapters, memories] = await Promise.all([
-      base44.entities.Child.list(),
-      base44.entities.DailyCareLog.list("-log_date"),
-      base44.entities.Medication.list(),
-      base44.entities.HealthAppointment.list(),
-      base44.entities.Incident.list(),
-      base44.entities.CourtDate.list(),
-      base44.entities.ContactVisit.list(),
-      base44.entities.LifeStoryChapter.list(),
-      base44.entities.MemoryBoxItem.list(),
+      api.entities.Child.list(),
+      api.entities.DailyCareLog.list("-log_date"),
+      api.entities.Medication.list(),
+      api.entities.HealthAppointment.list(),
+      api.entities.Incident.list(),
+      api.entities.CourtDate.list(),
+      api.entities.ContactVisit.list(),
+      api.entities.LifeStoryChapter.list(),
+      api.entities.MemoryBoxItem.list(),
     ]);
     const exportData = {
       exported_at: new Date().toISOString(),
@@ -248,8 +248,8 @@ function DeleteAccountItem() {
   const handleRequest = async () => {
     if (confirm !== "DELETE") return;
     setSubmitting(true);
-    const user = await base44.auth.me();
-    await base44.entities.AccountDeletionRequest.create({
+    const user = await api.auth.me();
+    await api.entities.AccountDeletionRequest.create({
       user_email: user?.email,
       requested_at: new Date().toISOString(),
       status: "pending",

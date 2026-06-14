@@ -8,7 +8,7 @@
 // IMPORTANT: every feature listed here must actually exist in the app. We gate
 // on the number of children (a real, enforceable limit), not on fabricated
 // features. Client-side gating is UX only — the authoritative limit must also be
-// enforced server-side by Base44 entity permissions (see ELEVATION_REPORT.md).
+// enforced server-side (Postgres RLS + the Stripe webhook that sets the plan).
 //
 // All prices are in AUD (per the project's currency standard).
 // ---------------------------------------------------------------------------

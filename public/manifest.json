@@ -1,0 +1,19 @@
+{
+  "name": "KinCare",
+  "short_name": "KinCare",
+  "description": "A secure record-keeping app for foster and kinship carers.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbfdfc",
+  "theme_color": "#0d9488",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -2,8 +2,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 import { fileURLToPath } from 'node:url'
 
-// Standalone Vitest config — intentionally does NOT load the Base44 Vite plugin
-// (proxy / HMR injections are irrelevant to unit tests and would only add noise).
+// Standalone Vitest config — only the React plugin; no app-specific dev plugins.
 export default defineConfig({
   plugins: [react()],
   resolve: {

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import ChildSelector from "../components/home/ChildSelector";
 import TodayOverview from "../components/home/TodayOverview";
 import DailyCareLogForm from "../components/home/DailyCareLogForm";
@@ -17,7 +17,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
 
   const loadChildren = async () => {
-    const data = await base44.entities.Child.list("-created_date");
+    const data = await api.entities.Child.list("-created_date");
     setChildren(data);
     if (data.length > 0 && !selectedChildId) {
       setSelectedChildId(data[0].id);
@@ -33,10 +33,10 @@ export default function Home() {
     if (!selectedChildId) return;
     const loadChildData = async () => {
       const [meds, appts, courts, visits] = await Promise.all([
-        base44.entities.Medication.filter({ child_id: selectedChildId }),
-        base44.entities.HealthAppointment.filter({ child_id: selectedChildId }),
-        base44.entities.CourtDate.filter({ child_id: selectedChildId }),
-        base44.entities.ContactVisit.filter({ child_id: selectedChildId }),
+        api.entities.Medication.filter({ child_id: selectedChildId }),
+        api.entities.HealthAppointment.filter({ child_id: selectedChildId }),
+        api.entities.CourtDate.filter({ child_id: selectedChildId }),
+        api.entities.ContactVisit.filter({ child_id: selectedChildId }),
       ]);
       setMedications(meds);
       setAppointments(appts);

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import ChildContext from "../components/ChildContext";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,7 @@ export default function LifeStory() {
   const [tab, setTab] = useState("story");
 
   useEffect(() => {
-    base44.entities.Child.list("-created_date").then((data) => {
+    api.entities.Child.list("-created_date").then((data) => {
       setChildren(data);
       if (data.length > 0) setSelectedChildId(data[0].id);
       setLoading(false);
@@ -32,9 +32,9 @@ export default function LifeStory() {
     if (!selectedChildId) return;
     setChild(children.find((c) => c.id === selectedChildId));
     Promise.all([
-      base44.entities.LifeStoryChapter.filter({ child_id: selectedChildId }, "sort_order"),
-      base44.entities.MemoryBoxItem.filter({ child_id: selectedChildId }, "-date_of_item"),
-      base44.entities.ThingsAboutMe.filter({ child_id: selectedChildId }),
+      api.entities.LifeStoryChapter.filter({ child_id: selectedChildId }, "sort_order"),
+      api.entities.MemoryBoxItem.filter({ child_id: selectedChildId }, "-date_of_item"),
+      api.entities.ThingsAboutMe.filter({ child_id: selectedChildId }),
     ]).then(([chaps, mems, things]) => {
       setChapters(chaps);
       setMemories(mems);
@@ -44,9 +44,9 @@ export default function LifeStory() {
 
   const reload = async () => {
     const [chaps, mems, things] = await Promise.all([
-      base44.entities.LifeStoryChapter.filter({ child_id: selectedChildId }, "sort_order"),
-      base44.entities.MemoryBoxItem.filter({ child_id: selectedChildId }, "-date_of_item"),
-      base44.entities.ThingsAboutMe.filter({ child_id: selectedChildId }),
+      api.entities.LifeStoryChapter.filter({ child_id: selectedChildId }, "sort_order"),
+      api.entities.MemoryBoxItem.filter({ child_id: selectedChildId }, "-date_of_item"),
+      api.entities.ThingsAboutMe.filter({ child_id: selectedChildId }),
     ]);
     setChapters(chaps);
     setMemories(mems);
@@ -178,7 +178,7 @@ function AddChapterDialog({ childId, onSaved }) {
   const handleSave = async () => {
     if (!form.title || !form.content) return;
     setSaving(true);
-    await base44.entities.LifeStoryChapter.create({ child_id: childId, ...form });
+    await api.entities.LifeStoryChapter.create({ child_id: childId, ...form });
     setSaving(false);
     setOpen(false);
     setForm({ chapter_type: "custom", title: "", content: "", date_range: "" });
@@ -233,7 +233,7 @@ function AddMemoryDialog({ childId, onSaved }) {
   const handleSave = async () => {
     if (!form.caption) return;
     setSaving(true);
-    await base44.entities.MemoryBoxItem.create({ child_id: childId, ...form });
+    await api.entities.MemoryBoxItem.create({ child_id: childId, ...form });
     setSaving(false);
     setOpen(false);
     setForm({ item_type: "photo", caption: "", date_of_item: "", who_was_there: "" });
@@ -302,9 +302,9 @@ function ThingsAboutMeEditor({ childId, data, onSaved }) {
   const handleSave = async () => {
     setSaving(true);
     if (data) {
-      await base44.entities.ThingsAboutMe.update(data.id, form);
+      await api.entities.ThingsAboutMe.update(data.id, form);
     } else {
-      await base44.entities.ThingsAboutMe.create({ child_id: childId, ...form });
+      await api.entities.ThingsAboutMe.create({ child_id: childId, ...form });
     }
     setSaving(false);
     setEditing(false);

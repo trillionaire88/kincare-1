@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Heart, BookOpen, Activity, Shield } from "lucide-react";
@@ -51,10 +51,10 @@ export default function Onboarding({ onComplete }) {
     if (!consent) return;
     setSaving(true);
     try {
-      const user = await base44.auth.me();
+      const user = await api.auth.me();
       if (user) {
         // Record click-to-accept consent (timestamp + version) so it is provable.
-        await base44.auth.updateMe({
+        await api.auth.updateMe({
           onboarding_complete: true,
           terms_accepted_at: new Date().toISOString(),
           terms_version: LEGAL.termsVersion,
@@ -108,9 +108,9 @@ export default function Onboarding({ onComplete }) {
             />
             <span className="text-xs text-muted-foreground">
               I have read and agree to the{" "}
-              <a href="/settings/terms" target="_blank" rel="noopener noreferrer" className="text-primary underline">Terms of Service</a>{" "}
+              <a href="/legal/terms" target="_blank" rel="noopener noreferrer" className="text-primary underline">Terms of Service</a>{" "}
               and{" "}
-              <a href="/settings/privacy" target="_blank" rel="noopener noreferrer" className="text-primary underline">Privacy Policy</a>, and I confirm I have legal authority to manage records for any child I add.
+              <a href="/legal/privacy" target="_blank" rel="noopener noreferrer" className="text-primary underline">Privacy Policy</a>, and I confirm I have legal authority to manage records for any child I add.
             </span>
           </label>
         )}

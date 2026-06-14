@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Outlet, Link, useLocation } from "react-router-dom";
 import { Home, BookHeart, Heart, Scale, Users, Settings } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import Onboarding from "../pages/Onboarding";
 
 const navItems = [
@@ -19,7 +19,7 @@ export default function Layout() {
 
   // Check if user has completed onboarding
   useEffect(() => {
-    base44.auth.me().then((user) => {
+    api.auth.me().then((user) => {
       if (user && !user.onboarding_complete) {
         setShowOnboarding(true);
       }

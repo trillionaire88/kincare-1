@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import ChildContext from "../components/ChildContext";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,7 @@ export default function Network() {
   const [tab, setTab] = useState("team");
 
   useEffect(() => {
-    base44.entities.Child.list("-created_date").then((data) => {
+    api.entities.Child.list("-created_date").then((data) => {
       setChildren(data);
       if (data.length > 0) setSelectedChildId(data[0].id);
       setLoading(false);
@@ -33,9 +33,9 @@ export default function Network() {
   const loadData = async () => {
     if (!selectedChildId) return;
     const [cts, hh, wb] = await Promise.all([
-      base44.entities.CareTeamContact.filter({ child_id: selectedChildId }),
-      base44.entities.HouseholdMember.list("-created_date"),
-      base44.entities.CarerWellbeing.list("-week_commencing", 10),
+      api.entities.CareTeamContact.filter({ child_id: selectedChildId }),
+      api.entities.HouseholdMember.list("-created_date"),
+      api.entities.CarerWellbeing.list("-week_commencing", 10),
     ]);
     setContacts(cts);
     setHousehold(hh);
@@ -215,7 +215,7 @@ function AddContactDialog({ childId, onSaved }) {
   const handleSave = async () => {
     if (!form.name) return;
     setSaving(true);
-    await base44.entities.CareTeamContact.create({ child_id: childId, ...form });
+    await api.entities.CareTeamContact.create({ child_id: childId, ...form });
     setSaving(false);
     setOpen(false);
     setForm({ name: "", role: "caseworker", organisation: "", phone: "", email: "", notes: "", is_emergency_contact: false });
@@ -264,7 +264,7 @@ function AddHouseholdDialog({ onSaved }) {
   const handleSave = async () => {
     if (!form.name || !form.relationship) return;
     setSaving(true);
-    await base44.entities.HouseholdMember.create(form);
+    await api.entities.HouseholdMember.create(form);
     setSaving(false);
     setOpen(false);
     setForm({ name: "", relationship: "", dob: "", wwc_number: "", wwc_expiry_date: "" });
@@ -303,7 +303,7 @@ function AddWellbeingDialog({ onSaved }) {
 
   const handleSave = async () => {
     setSaving(true);
-    await base44.entities.CarerWellbeing.create(form);
+    await api.entities.CarerWellbeing.create(form);
     setSaving(false);
     setOpen(false);
     setForm({ week_commencing: moment().startOf("week").format("YYYY-MM-DD"), overall_score: 5, support_adequate: true, placement_sustainable: true, what_is_needed: "", notes: "" });

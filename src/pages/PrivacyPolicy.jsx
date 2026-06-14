@@ -57,7 +57,7 @@ export default function PrivacyPolicy() {
         </Section>
 
         <Section title="4. How We Store and Protect Your Information">
-          <p>Data is stored on servers operated by Base44, the platform on which KinCare is built. Data is transmitted over encrypted HTTPS/TLS connections, and Base44 applies platform-level security controls to stored data. We maintain appropriate technical and organisational measures against unauthorised access, loss or misuse. For details of the hosting platform's security controls, refer to Base44's security documentation.</p>
+          <p>Data is stored using Supabase (managed PostgreSQL hosted on Amazon Web Services), our backend platform. Data is transmitted over encrypted HTTPS/TLS connections and encrypted at rest by the hosting infrastructure. Access to each carer's records is restricted at the database level by row-level security policies so that one account cannot read another account's data. We maintain appropriate technical and organisational measures against unauthorised access, loss or misuse.</p>
           <p>Given the highly sensitive nature of children's records stored in this application, we strongly recommend using a strong, unique password and enabling any available second-factor authentication.</p>
         </Section>
 

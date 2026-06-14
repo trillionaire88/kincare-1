@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import ChildContext from "../components/ChildContext";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,7 @@ export default function Care() {
   const [tab, setTab] = useState("health");
 
   useEffect(() => {
-    base44.entities.Child.list("-created_date").then((data) => {
+    api.entities.Child.list("-created_date").then((data) => {
       setChildren(data);
       if (data.length > 0) setSelectedChildId(data[0].id);
       setLoading(false);
@@ -33,9 +33,9 @@ export default function Care() {
   const loadData = async () => {
     if (!selectedChildId) return;
     const [meds, appts, incs] = await Promise.all([
-      base44.entities.Medication.filter({ child_id: selectedChildId }),
-      base44.entities.HealthAppointment.filter({ child_id: selectedChildId }, "-appointment_date"),
-      base44.entities.Incident.filter({ child_id: selectedChildId }, "-created_date"),
+      api.entities.Medication.filter({ child_id: selectedChildId }),
+      api.entities.HealthAppointment.filter({ child_id: selectedChildId }, "-appointment_date"),
+      api.entities.Incident.filter({ child_id: selectedChildId }, "-created_date"),
     ]);
     setMedications(meds);
     setAppointments(appts);
@@ -211,7 +211,7 @@ function AddMedicationDialog({ childId, onSaved }) {
   const handleSave = async () => {
     if (!form.name || !form.dose) return;
     setSaving(true);
-    await base44.entities.Medication.create({ child_id: childId, ...form, stock_count: form.stock_count ? parseInt(form.stock_count) : undefined });
+    await api.entities.Medication.create({ child_id: childId, ...form, stock_count: form.stock_count ? parseInt(form.stock_count) : undefined });
     setSaving(false);
     setOpen(false);
     setForm({ name: "", dose: "", frequency: "", times: "", route: "oral", prescribing_doctor: "", start_date: "", stock_count: "", special_instructions: "", is_active: true });
@@ -251,7 +251,7 @@ function AddAppointmentDialog({ childId, onSaved }) {
   const handleSave = async () => {
     if (!form.provider_name || !form.appointment_date) return;
     setSaving(true);
-    await base44.entities.HealthAppointment.create({ child_id: childId, ...form });
+    await api.entities.HealthAppointment.create({ child_id: childId, ...form });
     setSaving(false);
     setOpen(false);
     setForm({ provider_name: "", specialty: "", appointment_date: "", appointment_time: "", location: "", purpose: "" });
@@ -287,7 +287,7 @@ function AddIncidentDialog({ childId, onSaved }) {
   const handleSave = async () => {
     if (!form.description || !form.occurred_at) return;
     setSaving(true);
-    await base44.entities.Incident.create({ child_id: childId, ...form });
+    await api.entities.Incident.create({ child_id: childId, ...form });
     setSaving(false);
     setOpen(false);
     setForm({ incident_type: "other", occurred_at: "", description: "", who_was_present: "", response_taken: "", who_was_notified: "", severity: "low" });

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import ChildContext from "../components/ChildContext";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,7 @@ export default function CourtCase() {
   const [tab, setTab] = useState("court");
 
   useEffect(() => {
-    base44.entities.Child.list("-created_date").then((data) => {
+    api.entities.Child.list("-created_date").then((data) => {
       setChildren(data);
       if (data.length > 0) setSelectedChildId(data[0].id);
       setLoading(false);
@@ -32,9 +32,9 @@ export default function CourtCase() {
   const loadData = async () => {
     if (!selectedChildId) return;
     const [courts, visits, notes] = await Promise.all([
-      base44.entities.CourtDate.filter({ child_id: selectedChildId }, "-hearing_date"),
-      base44.entities.ContactVisit.filter({ child_id: selectedChildId }, "-visit_date"),
-      base44.entities.CaseworkerNote.filter({ child_id: selectedChildId }, "-communication_date"),
+      api.entities.CourtDate.filter({ child_id: selectedChildId }, "-hearing_date"),
+      api.entities.ContactVisit.filter({ child_id: selectedChildId }, "-visit_date"),
+      api.entities.CaseworkerNote.filter({ child_id: selectedChildId }, "-communication_date"),
     ]);
     setCourtDates(courts);
     setContactVisits(visits);
@@ -200,7 +200,7 @@ function AddCourtDateDialog({ childId, onSaved }) {
   const handleSave = async () => {
     if (!form.court_name || !form.hearing_date) return;
     setSaving(true);
-    await base44.entities.CourtDate.create({ child_id: childId, ...form });
+    await api.entities.CourtDate.create({ child_id: childId, ...form });
     setSaving(false);
     setOpen(false);
     setForm({ court_name: "", hearing_date: "", hearing_time: "", location: "", matter_type: "care_and_protection", what_being_sought: "", legal_representatives: "" });
@@ -247,7 +247,7 @@ function AddContactVisitDialog({ childId, onSaved }) {
   const handleSave = async () => {
     if (!form.visit_date) return;
     setSaving(true);
-    await base44.entities.ContactVisit.create({ child_id: childId, ...form, duration_minutes: form.duration_minutes ? parseInt(form.duration_minutes) : undefined });
+    await api.entities.ContactVisit.create({ child_id: childId, ...form, duration_minutes: form.duration_minutes ? parseInt(form.duration_minutes) : undefined });
     setSaving(false);
     setOpen(false);
     setForm({ visit_date: "", visit_time: "", location: "", attendees: "", supervisor_name: "", duration_minutes: "", child_before: "", child_during: "", child_after: "", concerns: "", notes: "" });
@@ -286,7 +286,7 @@ function AddCaseworkerNoteDialog({ childId, onSaved }) {
   const handleSave = async () => {
     if (!form.discussion_summary) return;
     setSaving(true);
-    await base44.entities.CaseworkerNote.create({ child_id: childId, ...form });
+    await api.entities.CaseworkerNote.create({ child_id: childId, ...form });
     setSaving(false);
     setOpen(false);
     setForm({ communication_date: moment().format("YYYY-MM-DD"), initiated_by: "carer", discussion_summary: "", actions_agreed: "" });

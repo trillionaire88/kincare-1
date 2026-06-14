@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +24,7 @@ export default function AddChildDialog({ onChildAdded, childCount = 0 }) {
   const handleSave = async () => {
     if (!form.first_name || !form.last_name || !form.dob) return;
     setSaving(true);
-    await base44.entities.Child.create(form);
+    await api.entities.Child.create(form);
     setSaving(false);
     setOpen(false);
     setForm({ first_name: "", last_name: "", preferred_name: "", dob: "", placement_start_date: "", placement_type: "long_term", status: "active" });

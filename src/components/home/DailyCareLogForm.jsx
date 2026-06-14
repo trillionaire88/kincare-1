@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -36,7 +36,7 @@ export default function DailyCareLogForm({ childId, onLogSaved }) {
   const handleSave = async () => {
     if (!form.overall_status) return;
     setSaving(true);
-    await base44.entities.DailyCareLog.create({
+    await api.entities.DailyCareLog.create({
       child_id: childId,
       log_date: moment().format("YYYY-MM-DD"),
       ...form,

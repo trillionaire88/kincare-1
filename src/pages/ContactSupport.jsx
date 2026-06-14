@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 
 const APP_VERSION = "1.0.0";
 
@@ -17,7 +17,7 @@ export default function ContactSupport() {
   const handleSubmit = async () => {
     if (!form.name || !form.email || !form.message) return;
     setSubmitting(true);
-    await base44.entities.SupportRequest.create({
+    await api.entities.SupportRequest.create({
       ...form,
       app_version: APP_VERSION,
       submitted_at: new Date().toISOString(),
