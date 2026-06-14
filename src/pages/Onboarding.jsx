@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Heart, BookOpen, Activity, Shield } from "lucide-react";
+import { LEGAL } from "@/config/app";
 
 const STEPS = [
   {
@@ -32,23 +34,36 @@ const STEPS = [
     icon: Shield,
     color: "bg-primary",
     title: "Your information is safe",
-    body: "KinCare stores all records securely with industry-standard encryption. Your data is private and is never sold or shared with advertisers. Read our Privacy Policy in Settings › Legal.",
+    body: "KinCare stores your records securely and sends them over encrypted (HTTPS) connections. Your data is private and is never sold or shared with advertisers. Read our Privacy Policy in Settings › Legal.",
     disclaimer: true,
   },
 ];
 
 export default function Onboarding({ onComplete }) {
   const [step, setStep] = useState(0);
+  const [consent, setConsent] = useState(false);
+  const [saving, setSaving] = useState(false);
   const isLast = step === STEPS.length - 1;
   const current = STEPS[step];
   const Icon = current.icon;
 
   const handleComplete = async () => {
-    const user = await base44.auth.me();
-    if (user) {
-      await base44.auth.updateMe({ onboarding_complete: true });
+    if (!consent) return;
+    setSaving(true);
+    try {
+      const user = await base44.auth.me();
+      if (user) {
+        // Record click-to-accept consent (timestamp + version) so it is provable.
+        await base44.auth.updateMe({
+          onboarding_complete: true,
+          terms_accepted_at: new Date().toISOString(),
+          terms_version: LEGAL.termsVersion,
+        });
+      }
+      onComplete?.();
+    } finally {
+      setSaving(false);
     }
-    onComplete?.();
   };
 
   return (
@@ -83,16 +98,33 @@ export default function Onboarding({ onComplete }) {
 
       {/* Actions */}
       <div className="px-8 pb-12 space-y-3">
+        {isLast && (
+          <label className="flex items-start gap-3 text-left bg-card border border-border rounded-xl p-3 max-w-sm mx-auto cursor-pointer">
+            <Checkbox
+              checked={consent}
+              onCheckedChange={(v) => setConsent(v === true)}
+              aria-label="I agree to the Terms of Service and Privacy Policy"
+              className="mt-0.5"
+            />
+            <span className="text-xs text-muted-foreground">
+              I have read and agree to the{" "}
+              <a href="/settings/terms" target="_blank" rel="noopener noreferrer" className="text-primary underline">Terms of Service</a>{" "}
+              and{" "}
+              <a href="/settings/privacy" target="_blank" rel="noopener noreferrer" className="text-primary underline">Privacy Policy</a>, and I confirm I have legal authority to manage records for any child I add.
+            </span>
+          </label>
+        )}
         <Button
           className="w-full"
           size="lg"
+          disabled={(isLast && !consent) || saving}
           onClick={isLast ? handleComplete : () => setStep((s) => s + 1)}
         >
-          {isLast ? "Get Started" : "Next"}
+          {isLast ? (saving ? "Setting up…" : "Agree & Get Started") : "Next"}
         </Button>
         {!isLast && (
           <button
-            onClick={handleComplete}
+            onClick={() => setStep(STEPS.length - 1)}
             className="w-full text-sm text-muted-foreground py-2"
           >
             Skip

@@ -11,6 +11,10 @@ export default function TermsOfService() {
         <h1 className="text-base font-semibold text-foreground">Terms of Service</h1>
       </div>
       <div className="px-4 py-4 prose prose-sm max-w-none text-foreground">
+        <div className="not-prose mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3">
+          <p className="text-xs font-semibold text-amber-900">⚠️ LEGAL REVIEW REQUIRED — AI-generated template, not legal advice</p>
+          <p className="text-[11px] text-amber-800 mt-1">This document is a starting point and must be reviewed by a qualified lawyer for each jurisdiction in which the app operates before go-live.</p>
+        </div>
         <p className="text-xs text-muted-foreground">A product of Every Voice Proprietary Limited (ABN 86 768 265 615)</p>
         <p className="text-xs text-muted-foreground mb-4">Last updated: 21 May 2026 · Governing law: Queensland, Australia</p>
 

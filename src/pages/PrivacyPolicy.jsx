@@ -12,6 +12,10 @@ export default function PrivacyPolicy() {
       </div>
 
       <div className="px-4 py-4 prose prose-sm max-w-none text-foreground">
+        <div className="not-prose mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3">
+          <p className="text-xs font-semibold text-amber-900">⚠️ LEGAL REVIEW REQUIRED — AI-generated template, not legal advice</p>
+          <p className="text-[11px] text-amber-800 mt-1">This policy must be reviewed by a qualified privacy lawyer and reconciled with the actual data practices of the hosting backend before go-live.</p>
+        </div>
         <p className="text-xs text-muted-foreground">Every Voice Proprietary Limited (ABN 86 768 265 615)</p>
         <p className="text-xs text-muted-foreground mb-4">Last updated: 21 May 2026</p>
 
@@ -53,7 +57,7 @@ export default function PrivacyPolicy() {
         </Section>
 
         <Section title="4. How We Store and Protect Your Information">
-          <p>Data is stored on secure servers operated by Base44 (the platform on which KinCare is built). We use industry-standard encryption to protect data in transit and at rest and maintain appropriate technical and organisational security measures against unauthorised access, loss or misuse.</p>
+          <p>Data is stored on servers operated by Base44, the platform on which KinCare is built. Data is transmitted over encrypted HTTPS/TLS connections, and Base44 applies platform-level security controls to stored data. We maintain appropriate technical and organisational measures against unauthorised access, loss or misuse. For details of the hosting platform's security controls, refer to Base44's security documentation.</p>
           <p>Given the highly sensitive nature of children's records stored in this application, we strongly recommend using a strong, unique password and enabling any available second-factor authentication.</p>
         </Section>
 
