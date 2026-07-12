@@ -27,9 +27,17 @@ async function alreadyProcessed(eventId: string): Promise<boolean> {
   return Boolean(error && (error.code === '23505'))
 }
 
-async function setPlan(userId: string, plan: string, status: string) {
+async function setPlan(userId: string, plan: string, status: string, extra: Record<string, string> = {}) {
   if (!userId) return
-  await admin.from('profiles').update({ plan, subscription_status: status }).eq('id', userId)
+  await admin.from('profiles').update({ plan, subscription_status: status, ...extra }).eq('id', userId)
+}
+
+// Fall back to looking the user up by their saved Stripe customer id when an
+// event carries no user_id metadata (e.g. subscriptions created outside checkout).
+async function userIdForCustomer(customerId: string | null | undefined): Promise<string> {
+  if (!customerId) return ''
+  const { data } = await admin.from('profiles').select('id').eq('stripe_customer_id', customerId).maybeSingle()
+  return data?.id ?? ''
 }
 
 Deno.serve(async (req) => {
@@ -51,18 +59,37 @@ Deno.serve(async (req) => {
   switch (event.type) {
     case 'checkout.session.completed': {
       const s = event.data.object as Stripe.Checkout.Session
-      await setPlan(s.metadata?.user_id ?? s.client_reference_id ?? '', s.metadata?.plan ?? 'pro', 'active')
+      const customerId = typeof s.customer === 'string' ? s.customer : s.customer?.id
+      await setPlan(
+        s.metadata?.user_id ?? s.client_reference_id ?? '',
+        s.metadata?.plan ?? 'pro',
+        'active',
+        customerId ? { stripe_customer_id: customerId } : {},
+      )
       break
     }
     case 'customer.subscription.updated': {
       const sub = event.data.object as Stripe.Subscription
       const active = sub.status === 'active' || sub.status === 'trialing'
-      await setPlan(sub.metadata?.user_id ?? '', active ? (sub.metadata?.plan ?? 'pro') : 'free', sub.status)
+      const userId = sub.metadata?.user_id || await userIdForCustomer(sub.customer as string)
+      // Graceful downgrade: entitlement closes, data is never deleted.
+      await setPlan(userId, active ? (sub.metadata?.plan ?? 'pro') : 'free', sub.status)
       break
     }
     case 'customer.subscription.deleted': {
       const sub = event.data.object as Stripe.Subscription
-      await setPlan(sub.metadata?.user_id ?? '', 'free', 'canceled')
+      const userId = sub.metadata?.user_id || await userIdForCustomer(sub.customer as string)
+      await setPlan(userId, 'free', 'canceled')
+      break
+    }
+    case 'invoice.payment_failed': {
+      const inv = event.data.object as Stripe.Invoice
+      const userId = inv.metadata?.user_id || await userIdForCustomer(inv.customer as string)
+      if (userId) {
+        // Keep the plan but record the state; Stripe retries per its dunning
+        // settings and a later subscription.updated event settles the outcome.
+        await admin.from('profiles').update({ subscription_status: 'past_due' }).eq('id', userId)
+      }
       break
     }
     default:

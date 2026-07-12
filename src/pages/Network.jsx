@@ -228,6 +228,14 @@ function AddContactDialog({ childId, onSaved }) {
       <DialogContent>
         <DialogHeader><DialogTitle>Add Care Team Member</DialogTitle></DialogHeader>
         <div className="space-y-3 mt-2 max-h-[60vh] overflow-y-auto">
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-2.5">
+            <p className="text-[11px] text-amber-900">
+              You are recording personal details about another person. Only add details you are
+              authorised to hold, and let them know where practicable that their contact details
+              are stored in KinCare. They can ask for access, correction or removal at any time
+              via Settings › Contact Support.
+            </p>
+          </div>
           <div><Label className="text-xs">Name *</Label><Input value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} /></div>
           <div>
             <Label className="text-xs">Role</Label>
@@ -239,6 +247,13 @@ function AddContactDialog({ childId, onSaved }) {
                 ))}
               </SelectContent>
             </Select>
+            {form.role === "legal_rep" && (
+              <p className="text-[11px] text-muted-foreground mt-1.5">
+                KinCare records the role your family tells it and does not determine or verify
+                legal authority. Instruments such as an enduring power of attorney or guardianship
+                order differ between Australian states and territories.
+              </p>
+            )}
           </div>
           <div><Label className="text-xs">Organisation</Label><Input value={form.organisation} onChange={(e) => setForm((p) => ({ ...p, organisation: e.target.value }))} /></div>
           <div className="grid grid-cols-2 gap-3">
@@ -277,6 +292,14 @@ function AddHouseholdDialog({ onSaved }) {
       <DialogContent>
         <DialogHeader><DialogTitle>Add Household Member</DialogTitle></DialogHeader>
         <div className="space-y-3 mt-2">
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-2.5">
+            <p className="text-[11px] text-amber-900">
+              You are recording personal details (including date of birth and Working With
+              Children Check details) about another person. Tell them their details are stored
+              in KinCare; they can ask for access, correction or removal at any time via
+              Settings › Contact Support.
+            </p>
+          </div>
           <div><Label className="text-xs">Full Name *</Label><Input value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} /></div>
           <div><Label className="text-xs">Relationship *</Label><Input value={form.relationship} onChange={(e) => setForm((p) => ({ ...p, relationship: e.target.value }))} placeholder="e.g. Partner, Son, Daughter" /></div>
           <div><Label className="text-xs">Date of Birth</Label><Input type="date" value={form.dob} onChange={(e) => setForm((p) => ({ ...p, dob: e.target.value }))} /></div>

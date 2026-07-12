@@ -30,7 +30,7 @@ export default function PrivacyPolicy() {
             <li><strong>Child profile data:</strong> names, date of birth, place of birth, cultural background, faith tradition, languages, placement details, status, physical description and photo</li>
             <li><strong>Health records:</strong> blood type, allergies, chronic conditions, disability needs, Medicare number, GP details, school details, caseworker details</li>
             <li><strong>Daily care logs:</strong> daily wellbeing, sleep, eating, school attendance, mood and notable events</li>
-            <li><strong>Medications:</strong> medication names, dosages, frequencies, prescribing doctors and stock levels</li>
+            <li><strong>Medications:</strong> medication names, prescribed amounts, frequencies, prescribing doctors and stock levels</li>
             <li><strong>Health appointments:</strong> provider names, dates, outcomes and referrals</li>
             <li><strong>Incidents:</strong> incident type, description, severity, responses and notifications</li>
             <li><strong>Court and legal records:</strong> court names, hearing dates, matter types, orders and outcomes</li>
@@ -38,8 +38,8 @@ export default function PrivacyPolicy() {
             <li><strong>Life story content:</strong> story chapters, memory box items, personal preferences and cultural connection notes</li>
             <li><strong>Care team contacts:</strong> names, roles, organisations, phone numbers and email addresses</li>
             <li><strong>Household members:</strong> names, relationships, dates of birth and Working With Children Check details</li>
-            <li><strong>Carer wellbeing:</strong> weekly self-reported wellbeing scores and private notes</li>
-            <li><strong>Usage data:</strong> app interactions to improve the service</li>
+            <li><strong>Carer wellbeing:</strong> weekly self-reported wellbeing ratings and private notes</li>
+            <li><strong>Usage data:</strong> app activity to improve the service</li>
           </ul>
         </Section>
 
@@ -58,7 +58,7 @@ export default function PrivacyPolicy() {
 
         <Section title="4. How We Store and Protect Your Information">
           <p>Data is stored using Supabase (managed PostgreSQL hosted on Amazon Web Services), our backend platform. Data is transmitted over encrypted HTTPS/TLS connections and encrypted at rest by the hosting infrastructure. Access to each carer's records is restricted at the database level by row-level security policies so that one account cannot read another account's data. We maintain appropriate technical and organisational measures against unauthorised access, loss or misuse.</p>
-          <p>Given the highly sensitive nature of children's records stored in this application, we strongly recommend using a strong, unique password and enabling any available second-factor authentication.</p>
+          <p>Given the highly sensitive nature of children's records stored in this application, we strongly advise using a strong, unique password and enabling any available second-factor authentication.</p>
         </Section>
 
         <Section title="5. How Long We Keep Your Information">

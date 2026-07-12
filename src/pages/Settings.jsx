@@ -183,21 +183,27 @@ function ExportDataItem() {
   const handleExport = async () => {
     setExporting(true);
     const user = await api.auth.me();
-    const [children, dailyLogs, medications, appointments, incidents, courtDates, visits, chapters, memories] = await Promise.all([
+    const [children, dailyLogs, medications, medicationAdministrations, appointments, incidents, courtDates, visits, caseworkerNotes, chapters, memories, thingsAboutMe, careTeamContacts, householdMembers, carerWellbeing] = await Promise.all([
       api.entities.Child.list(),
       api.entities.DailyCareLog.list("-log_date"),
       api.entities.Medication.list(),
+      api.entities.MedicationAdministration.list(),
       api.entities.HealthAppointment.list(),
       api.entities.Incident.list(),
       api.entities.CourtDate.list(),
       api.entities.ContactVisit.list(),
+      api.entities.CaseworkerNote.list(),
       api.entities.LifeStoryChapter.list(),
       api.entities.MemoryBoxItem.list(),
+      api.entities.ThingsAboutMe.list(),
+      api.entities.CareTeamContact.list(),
+      api.entities.HouseholdMember.list(),
+      api.entities.CarerWellbeing.list(),
     ]);
     const exportData = {
       exported_at: new Date().toISOString(),
       exported_by: user?.email,
-      children, dailyLogs, medications, appointments, incidents, courtDates, visits, chapters, memories,
+      children, dailyLogs, medications, medicationAdministrations, appointments, incidents, courtDates, visits, caseworkerNotes, chapters, memories, thingsAboutMe, careTeamContacts, householdMembers, carerWellbeing,
     };
     const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -225,7 +231,7 @@ function ExportDataItem() {
         <DialogHeader><DialogTitle>Export Your Data</DialogTitle></DialogHeader>
         <div className="space-y-4 mt-2">
           <p className="text-sm text-muted-foreground">
-            Download all your KinCare data (children, daily logs, medications, appointments, incidents, court dates, contact visits, and life story entries) as a JSON file.
+            Download all your KinCare data (children, daily logs, medications and administrations, appointments, incidents, court dates, contact visits, caseworker notes, life story entries, care team contacts, household members and wellbeing check-ins) as a JSON file.
           </p>
           <p className="text-xs text-muted-foreground">
             This is your right under the Australian Privacy Act and GDPR. The file will download to your device and is not sent anywhere.

@@ -17,7 +17,7 @@ const FAQS = [
   },
   {
     q: "How do I log a medication?",
-    a: "Go to Care › Meds, then tap 'Add'. Enter the medication name, dose, frequency, times, and prescribing doctor. You can also record the current stock level — KinCare will alert you when stock is running low."
+    a: "Go to Care › Meds, then tap 'Add'. Enter the medication name, prescribed amount, frequency, times, and prescribing doctor. You can also record the current stock level — KinCare will alert you when stock is running low."
   },
   {
     q: "How do I record an incident?",

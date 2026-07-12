@@ -7,7 +7,7 @@ import { APP, copyrightLine, entityWithAbn } from '@/config/app'
 
 const FEATURES = [
   { icon: Activity, title: 'Daily care logs', body: 'Capture wellbeing, sleep, eating, mood and school in under two minutes a day.' },
-  { icon: Heart, title: 'Health & medications', body: 'Track medications, doses, stock levels, appointments and incidents in one place.' },
+  { icon: Heart, title: 'Health & medications', body: 'Keep the medication record, stock levels, appointments and incidents in one place.' },
   { icon: Scale, title: 'Court & case', body: 'Keep hearing dates, orders, contact visits and caseworker notes organised.' },
   { icon: BookHeart, title: 'Life story & memory box', body: 'Preserve the moments that matter so a child’s story travels with them.' },
   { icon: Users, title: 'Care network', body: 'One contact list for caseworkers, therapists, GPs, teachers and support workers.' },

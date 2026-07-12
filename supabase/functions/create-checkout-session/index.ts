@@ -49,6 +49,9 @@ Deno.serve(async (req) => {
       customer_email: user.email,
       client_reference_id: user.id,
       metadata: { user_id: user.id, plan },
+      // Copy identity onto the Subscription object so later lifecycle events
+      // (customer.subscription.updated/deleted) can resolve the user.
+      subscription_data: { metadata: { user_id: user.id, plan } },
       success_url: successUrl,
       cancel_url: cancelUrl,
     })

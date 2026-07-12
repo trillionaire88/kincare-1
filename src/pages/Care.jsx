@@ -226,14 +226,14 @@ function AddMedicationDialog({ childId, onSaved }) {
         <div className="space-y-3 mt-2 max-h-[60vh] overflow-y-auto">
           <div><Label className="text-xs">Medication Name *</Label><Input value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} /></div>
           <div className="grid grid-cols-2 gap-3">
-            <div><Label className="text-xs">Dose *</Label><Input value={form.dose} onChange={(e) => setForm((p) => ({ ...p, dose: e.target.value }))} placeholder="e.g. 10mg" /></div>
+            <div><Label className="text-xs">Amount (as prescribed) *</Label><Input value={form.dose} onChange={(e) => setForm((p) => ({ ...p, dose: e.target.value }))} placeholder="e.g. 10mg" /></div>
             <div><Label className="text-xs">Frequency</Label><Input value={form.frequency} onChange={(e) => setForm((p) => ({ ...p, frequency: e.target.value }))} placeholder="e.g. Twice daily" /></div>
           </div>
           <div><Label className="text-xs">Times</Label><Input value={form.times} onChange={(e) => setForm((p) => ({ ...p, times: e.target.value }))} placeholder="e.g. 8am, 8pm" /></div>
           <div><Label className="text-xs">Prescribing Doctor</Label><Input value={form.prescribing_doctor} onChange={(e) => setForm((p) => ({ ...p, prescribing_doctor: e.target.value }))} /></div>
           <div className="grid grid-cols-2 gap-3">
             <div><Label className="text-xs">Start Date</Label><Input type="date" value={form.start_date} onChange={(e) => setForm((p) => ({ ...p, start_date: e.target.value }))} /></div>
-            <div><Label className="text-xs">Stock (doses)</Label><Input type="number" value={form.stock_count} onChange={(e) => setForm((p) => ({ ...p, stock_count: e.target.value }))} /></div>
+            <div><Label className="text-xs">Stock (units)</Label><Input type="number" value={form.stock_count} onChange={(e) => setForm((p) => ({ ...p, stock_count: e.target.value }))} /></div>
           </div>
           <div><Label className="text-xs">Special Instructions</Label><Textarea value={form.special_instructions} onChange={(e) => setForm((p) => ({ ...p, special_instructions: e.target.value }))} placeholder="Must be given with food..." /></div>
           <Button onClick={handleSave} disabled={!form.name || !form.dose || saving} className="w-full">{saving ? "Saving..." : "Add Medication"}</Button>

@@ -38,7 +38,7 @@ function getUpcomingItems(courtDates, appointments, medications, contactVisits) 
       type: "medication",
       icon: Pill,
       label: `${m.name} — low stock`,
-      detail: `${m.stock_count} doses remaining`,
+      detail: `${m.stock_count} units remaining`,
       days: 0,
       urgent: m.stock_count < 3,
     });
