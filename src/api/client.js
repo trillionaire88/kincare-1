@@ -59,6 +59,19 @@ const TABLES = {
   AccountDeletionRequest: 'account_deletion_requests',
 }
 
+// Normalise a write payload: turn empty-string values into null. HTML date /
+// number inputs yield "" when left blank, and Postgres rejects "" for date /
+// numeric / boolean columns (error 22007 "invalid input syntax for type date").
+// Every writable column in the app schema is nullable (the only NOT NULL text
+// column, stripe_events.id, is set server-side to a real id, never ""), so this
+// is safe across all tables and fixes optional dates/numbers in every form.
+export function normalizeWrite(values) {
+  if (!values || typeof values !== 'object' || Array.isArray(values)) return values
+  const out = {}
+  for (const [k, v] of Object.entries(values)) out[k] = v === '' ? null : v
+  return out
+}
+
 function makeEntity(table) {
   return {
     async list(order, limit) {
@@ -85,14 +98,14 @@ function makeEntity(table) {
       return data
     },
     async create(values) {
-      const { data, error } = await requireBackend().from(table).insert(values).select().single()
+      const { data, error } = await requireBackend().from(table).insert(normalizeWrite(values)).select().single()
       if (error) throw error
       return data
     },
     async update(id, values) {
       const { data, error } = await requireBackend()
         .from(table)
-        .update(values)
+        .update(normalizeWrite(values))
         .eq('id', id)
         .select()
         .single()
@@ -133,7 +146,7 @@ const auth = {
     if (!user) throw new Error('Not authenticated')
     const { data, error } = await sb
       .from('profiles')
-      .update(values)
+      .update(normalizeWrite(values))
       .eq('id', user.id)
       .select()
       .single()

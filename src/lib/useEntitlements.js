@@ -6,7 +6,9 @@ import { FREE, getPlan, planLimits, canAddChild, isUnlimited } from '@/lib/plans
 // helpers. The `plan` field lives on the user's profile row (default "free").
 //
 // SECURITY NOTE: this is client-side UX gating only. The authoritative limit is
-// enforced server-side by Postgres RLS + the Stripe webhook that sets `plan`.
+// the enforce_child_limit() BEFORE INSERT trigger on public.children
+// (supabase/migrations/0003_enforce_child_limit.sql), which reads the plan the
+// Stripe webhook writes to profiles.plan. Never rely on this hook for security.
 export function useEntitlements() {
   const { data, isLoading } = useQuery({
     queryKey: ['user'],

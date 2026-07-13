@@ -13,6 +13,15 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    // Keep the test env hermetic: never inherit a developer's .env.local. The
+    // adapter's "backend not configured" behaviour is part of the contract we
+    // test, so the Supabase/Stripe vars must be empty regardless of local dev
+    // setup. Tests that need a configured backend should mock it explicitly.
+    env: {
+      VITE_SUPABASE_URL: '',
+      VITE_SUPABASE_ANON_KEY: '',
+      VITE_STRIPE_PUBLISHABLE_KEY: '',
+    },
     setupFiles: ['./src/test/setup.js'],
     include: ['src/**/*.{test,spec}.{js,jsx,ts,tsx}'],
     coverage: {

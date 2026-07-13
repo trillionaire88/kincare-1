@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { api, parseOrder, isBackendConfigured } from './client'
+import { api, parseOrder, isBackendConfigured, normalizeWrite } from './client'
 
 describe('parseOrder', () => {
   it('returns null for no order', () => {
@@ -12,6 +12,21 @@ describe('parseOrder', () => {
   })
   it('treats a bare field as ascending', () => {
     expect(parseOrder('sort_order')).toEqual({ col: 'sort_order', ascending: true })
+  })
+})
+
+describe('normalizeWrite', () => {
+  it('turns empty strings into null (Postgres rejects "" for date/number cols)', () => {
+    expect(normalizeWrite({ dob: '2015-06-15', placement_start_date: '', hours: '' }))
+      .toEqual({ dob: '2015-06-15', placement_start_date: null, hours: null })
+  })
+  it('leaves non-empty values, false, 0 and null untouched', () => {
+    expect(normalizeWrite({ a: 'x', b: 0, c: false, d: null, e: 'yes' }))
+      .toEqual({ a: 'x', b: 0, c: false, d: null, e: 'yes' })
+  })
+  it('passes through non-object inputs unchanged', () => {
+    expect(normalizeWrite(undefined)).toBeUndefined()
+    expect(normalizeWrite(null)).toBeNull()
   })
 })
 
