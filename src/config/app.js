@@ -6,7 +6,7 @@
 // NOTE: the legal entity below is the one already wired through this app and
 // carries a real ABN. A fleet-wide CONFIG block supplied later used the
 // un-customised default "EveryVoice Pty Ltd" with an unfilled ABN/email — that
-// is intentionally NOT used here; see BLOCKERS in PRODUCTION_READINESS_REPORT.md.
+// is intentionally NOT used here; see SHIP_CHECKLIST.md (ABN discrepancy item).
 // ---------------------------------------------------------------------------
 
 export const APP = {

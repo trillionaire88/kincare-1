@@ -12,7 +12,7 @@ import { api } from '@/api/client'
 // the Stripe-hosted Checkout URL it returns. If keys/function aren't wired yet,
 // it fails loudly — it NEVER simulates a successful payment.
 //
-// To go live (see reports' BLOCKERS):
+// To go live (see SHIP_CHECKLIST.md):
 //   1. Set VITE_STRIPE_PUBLISHABLE_KEY (publishable key — safe in the client).
 //   2. Deploy the `create-checkout-session` edge function with STRIPE_SECRET_KEY
 //      (server-side only) — see supabase/functions/create-checkout-session.
@@ -33,7 +33,7 @@ export const isStripeConfigured = () => Boolean(STRIPE_PUBLISHABLE_KEY)
 export async function startCheckout(planId) {
   if (!isStripeConfigured()) {
     throw new Error(
-      'Payments are not configured yet. Set VITE_STRIPE_PUBLISHABLE_KEY and deploy the checkout edge function. See PRODUCTION_READINESS_REPORT.md.',
+      'Payments are not configured yet. Set VITE_STRIPE_PUBLISHABLE_KEY and deploy the checkout edge function. See SHIP_CHECKLIST.md.',
     )
   }
 
