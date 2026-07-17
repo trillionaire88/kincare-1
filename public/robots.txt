@@ -1,0 +1,14 @@
+# KinCare — https://kincare.app
+# Public marketing and legal pages may be crawled. The authenticated app holds
+# sensitive records about children and is protected by login (server-side RLS);
+# it is disallowed here as defence in depth against accidental indexing.
+
+User-agent: *
+Allow: /welcome
+Allow: /pricing
+Allow: /legal/
+Disallow: /settings
+Disallow: /care
+Disallow: /court-case
+Disallow: /network
+Disallow: /life-story
