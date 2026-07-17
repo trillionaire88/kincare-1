@@ -41,7 +41,7 @@ export default function About() {
           <h3 className="text-sm font-semibold text-foreground">Developed By</h3>
           <p className="text-sm text-muted-foreground">
             <strong className="text-foreground">Every Voice Proprietary Limited</strong><br />
-            ABN 86 768 265 615<br />
+            ABN 37 696 098 218<br />
             Queensland, Australia
           </p>
           <p className="text-xs text-muted-foreground">
@@ -70,10 +70,10 @@ export default function About() {
         {/* Copyright */}
         <div className="text-center space-y-1 pt-2">
           <p className="text-xs text-muted-foreground">
-            © 2026 Every Voice Proprietary Limited (ABN 86 768 265 615). All rights reserved.
+            © 2026 Every Voice Proprietary Limited (ABN 37 696 098 218). All rights reserved.
           </p>
           <p className="text-[10px] text-muted-foreground leading-relaxed">
-            This application is a product of Every Voice Proprietary Limited (ABN 86 768 265 615), a company registered in Queensland, Australia. All content, features, functionality, design, data structures, algorithms, and all other intellectual property within this application are the exclusive property of Every Voice Proprietary Limited. Copyright © 2026 Every Voice Proprietary Limited. All rights reserved. Unauthorised reproduction, distribution, modification, reverse engineering, or commercial use of any part of this application is strictly prohibited and may result in civil and criminal liability under the Copyright Act 1968 (Cth) and applicable international law.
+            This application is a product of Every Voice Proprietary Limited (ABN 37 696 098 218), a company registered in Queensland, Australia. All content, features, functionality, design, data structures, algorithms, and all other intellectual property within this application are the exclusive property of Every Voice Proprietary Limited. Copyright © 2026 Every Voice Proprietary Limited. All rights reserved. Unauthorised reproduction, distribution, modification, reverse engineering, or commercial use of any part of this application is strictly prohibited and may result in civil and criminal liability under the Copyright Act 1968 (Cth) and applicable international law.
           </p>
         </div>
       </div>

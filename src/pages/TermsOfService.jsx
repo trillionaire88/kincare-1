@@ -15,19 +15,19 @@ export default function TermsOfService() {
           <p className="text-xs font-semibold text-amber-900">⚠️ LEGAL REVIEW REQUIRED — AI-generated template, not legal advice</p>
           <p className="text-[11px] text-amber-800 mt-1">This document is a starting point and must be reviewed by a qualified lawyer for each jurisdiction in which the app operates before go-live.</p>
         </div>
-        <p className="text-xs text-muted-foreground">A product of Every Voice Proprietary Limited (ABN 86 768 265 615)</p>
+        <p className="text-xs text-muted-foreground">A product of Every Voice Proprietary Limited (ABN 37 696 098 218)</p>
         <p className="text-xs text-muted-foreground mb-4">Last updated: 21 May 2026 · Governing law: Queensland, Australia</p>
 
         <Section title="1. Acceptance of Terms">
-          <p>By downloading, installing, creating an account in, or using KinCare you agree to be bound by these Terms of Service in their entirety. If you do not agree to any part of these terms you must not use this application. These terms form a legally binding agreement between you and Every Voice Proprietary Limited (ABN 86 768 265 615).</p>
+          <p>By downloading, installing, creating an account in, or using KinCare you agree to be bound by these Terms of Service in their entirety. If you do not agree to any part of these terms you must not use this application. These terms form a legally binding agreement between you and Every Voice Proprietary Limited (ABN 37 696 098 218).</p>
         </Section>
 
         <Section title="2. About This Application">
-          <p>KinCare is developed and operated by Every Voice Proprietary Limited (ABN 86 768 265 615), a company registered in Queensland, Australia. KinCare is a coordination and record-keeping platform for foster carers and kinship carers, designed to serve as a child's permanent, portable record across placements. It provides tools to record daily care, health information, medications, appointments, incidents, court dates, contact visits, life story content, and care team contacts. KinCare serves foster carers, kinship carers, and those supporting children in care.</p>
+          <p>KinCare is developed and operated by Every Voice Proprietary Limited (ABN 37 696 098 218), a company registered in Queensland, Australia. KinCare is a coordination and record-keeping platform for foster carers and kinship carers, designed to serve as a child's permanent, portable record across placements. It provides tools to record daily care, health information, medications, appointments, incidents, court dates, contact visits, life story content, and care team contacts. KinCare serves foster carers, kinship carers, and those supporting children in care.</p>
         </Section>
 
         <Section title="3. Intellectual Property">
-          <p>All content, features, functionality, design, data structures, algorithms, artificial intelligence systems, educational content, guides, templates and calculators within KinCare are the exclusive intellectual property of Every Voice Proprietary Limited (ABN 86 768 265 615). Copyright © 2026 Every Voice Proprietary Limited. All rights reserved.</p>
+          <p>All content, features, functionality, design, data structures, algorithms, artificial intelligence systems, educational content, guides, templates and calculators within KinCare are the exclusive intellectual property of Every Voice Proprietary Limited (ABN 37 696 098 218). Copyright © 2026 Every Voice Proprietary Limited. All rights reserved.</p>
           <p>You are granted a limited, non-exclusive, non-transferable, revocable licence to use this application for your personal, non-commercial use only. You may not copy, modify, distribute, sell, sublicence, reverse engineer or create derivative works from any part of this application.</p>
         </Section>
 
@@ -50,12 +50,12 @@ export default function TermsOfService() {
         <Section title="6. Disclaimers">
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 my-3">
             <p className="font-semibold text-amber-800 text-sm mb-2">Health Information Disclaimer</p>
-            <p className="text-xs text-amber-900">The health information in this application is general information for educational purposes only. It is not a substitute for professional medical advice, diagnosis or treatment. Always seek the advice of a qualified health professional with any questions about a medical condition. Never disregard professional medical advice or delay seeking it because of something in this application. Every Voice Proprietary Limited (ABN 86 768 265 615) does not provide medical advice and accepts no liability for any health outcome resulting from reliance on information in this application. In an emergency, call 000 (in Australia) or your local emergency number.</p>
+            <p className="text-xs text-amber-900">The health information in this application is general information for educational purposes only. It is not a substitute for professional medical advice, diagnosis or treatment. Always seek the advice of a qualified health professional with any questions about a medical condition. Never disregard professional medical advice or delay seeking it because of something in this application. Every Voice Proprietary Limited (ABN 37 696 098 218) does not provide medical advice and accepts no liability for any health outcome resulting from reliance on information in this application. In an emergency, call 000 (in Australia) or your local emergency number.</p>
           </div>
 
           <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 my-3">
             <p className="font-semibold text-blue-800 text-sm mb-2">Legal Information Disclaimer</p>
-            <p className="text-xs text-blue-900">The information in this application is general legal information only. It is not legal advice and does not create a lawyer-client relationship. Laws vary by jurisdiction and change frequently and may not reflect the current law where you live or apply to your circumstances. Always consult a qualified lawyer about your specific situation. Every Voice Proprietary Limited (ABN 86 768 265 615) is not a law firm and accepts no liability for any legal outcome resulting from reliance on this application.</p>
+            <p className="text-xs text-blue-900">The information in this application is general legal information only. It is not legal advice and does not create a lawyer-client relationship. Laws vary by jurisdiction and change frequently and may not reflect the current law where you live or apply to your circumstances. Always consult a qualified lawyer about your specific situation. Every Voice Proprietary Limited (ABN 37 696 098 218) is not a law firm and accepts no liability for any legal outcome resulting from reliance on this application.</p>
           </div>
 
           <div className="bg-purple-50 border border-purple-200 rounded-xl p-4 my-3">
@@ -65,12 +65,12 @@ export default function TermsOfService() {
 
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 my-3">
             <p className="font-semibold text-slate-800 text-sm mb-2">International Users</p>
-            <p className="text-xs text-slate-700">This application is operated by Every Voice Proprietary Limited (ABN 86 768 265 615), registered in Queensland, Australia. Laws, regulations, services and emergency contacts vary significantly between countries. Information in this application may not reflect the law or available services in your country. Always verify information against official sources in your own jurisdiction.</p>
+            <p className="text-xs text-slate-700">This application is operated by Every Voice Proprietary Limited (ABN 37 696 098 218), registered in Queensland, Australia. Laws, regulations, services and emergency contacts vary significantly between countries. Information in this application may not reflect the law or available services in your country. Always verify information against official sources in your own jurisdiction.</p>
           </div>
         </Section>
 
         <Section title="7. Limitation of Liability">
-          <p>To the maximum extent permitted by law, Every Voice Proprietary Limited (ABN 86 768 265 615) and its directors, officers, employees and agents are not liable for any indirect, incidental, special, consequential or punitive damages arising from your use of or inability to use this application. Our total liability for any claim is limited to the amount you paid us in the 12 months preceding the claim, or AUD $100, whichever is greater. Nothing in these terms limits any liability that cannot lawfully be excluded, including under the Australian Consumer Law.</p>
+          <p>To the maximum extent permitted by law, Every Voice Proprietary Limited (ABN 37 696 098 218) and its directors, officers, employees and agents are not liable for any indirect, incidental, special, consequential or punitive damages arising from your use of or inability to use this application. Our total liability for any claim is limited to the amount you paid us in the 12 months preceding the claim, or AUD $100, whichever is greater. Nothing in these terms limits any liability that cannot lawfully be excluded, including under the Australian Consumer Law.</p>
         </Section>
 
         <Section title="8. Privacy">
@@ -90,12 +90,12 @@ export default function TermsOfService() {
         </Section>
 
         <Section title="12. Contact">
-          <p>Every Voice Proprietary Limited (ABN 86 768 265 615)<br />Queensland, Australia<br /><a href="mailto:legal@everyvoice.com.au" className="text-primary">legal@everyvoice.com.au</a></p>
+          <p>Every Voice Proprietary Limited (ABN 37 696 098 218)<br />Queensland, Australia<br /><a href="mailto:legal@everyvoice.com.au" className="text-primary">legal@everyvoice.com.au</a></p>
         </Section>
 
         <div className="mt-8 pt-6 border-t border-border">
           <p className="text-[10px] text-muted-foreground text-center">
-            This application is a product of Every Voice Proprietary Limited (ABN 86 768 265 615), a company registered in Queensland, Australia. All content, features, functionality, design, data structures, algorithms, artificial intelligence systems, educational content, and all other intellectual property within this application are the exclusive property of Every Voice Proprietary Limited. Copyright © 2026 Every Voice Proprietary Limited. All rights reserved. Unauthorised reproduction, distribution, modification, reverse engineering, or commercial use of any part of this application is strictly prohibited and may result in civil and criminal liability under the Copyright Act 1968 (Cth) and applicable international law.
+            This application is a product of Every Voice Proprietary Limited (ABN 37 696 098 218), a company registered in Queensland, Australia. All content, features, functionality, design, data structures, algorithms, artificial intelligence systems, educational content, and all other intellectual property within this application are the exclusive property of Every Voice Proprietary Limited. Copyright © 2026 Every Voice Proprietary Limited. All rights reserved. Unauthorised reproduction, distribution, modification, reverse engineering, or commercial use of any part of this application is strictly prohibited and may result in civil and criminal liability under the Copyright Act 1968 (Cth) and applicable international law.
           </p>
         </div>
       </div>

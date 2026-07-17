@@ -68,7 +68,7 @@ export default function Home() {
         </p>
         <AddChildDialog onChildAdded={loadChildren} childCount={children.length} />
         <p className="text-[10px] text-muted-foreground mt-8">
-          © 2026 Every Voice Proprietary Limited (ABN 86 768 265 615)
+          © 2026 Every Voice Proprietary Limited (ABN 37 696 098 218)
         </p>
       </div>
     );

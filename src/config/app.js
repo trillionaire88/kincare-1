@@ -3,10 +3,11 @@
 // Centralised so the same values are used across the app, legal docs, pricing
 // page and landing page (and so they can be changed in one place).
 //
-// NOTE: the legal entity below is the one already wired through this app and
-// carries a real ABN. A fleet-wide CONFIG block supplied later used the
-// un-customised default "EveryVoice Pty Ltd" with an unfilled ABN/email — that
-// is intentionally NOT used here; see SHIP_CHECKLIST.md (ABN discrepancy item).
+// NOTE: entity + ABN are the owner-confirmed identity for Every Voice Pty Ltd
+// (ABN 37 696 098 218). This resolves the earlier discrepancy where the legal
+// pages carried a different, unverified ABN. A lawyer should still confirm the
+// exact registered-name rendering on the legal pages before launch
+// (see PLATFORM_STATUS.md / HUMAN_ACTIONS.md).
 // ---------------------------------------------------------------------------
 
 export const APP = {
@@ -19,7 +20,7 @@ export const APP = {
 
 export const LEGAL = {
   entity: 'Every Voice Proprietary Limited',
-  abn: '86 768 265 615',
+  abn: '37 696 098 218',
   governingLaw: 'Queensland, Australia',
   copyrightYear: 2026,
   // Used for the click-to-accept consent record. Bump when the Terms materially change.
@@ -33,7 +34,7 @@ export const CONTACT = {
   legalEmail: 'legal@everyvoice.com.au',
 }
 
-/** Full legal entity string used in notices, e.g. "Every Voice Proprietary Limited (ABN 86 768 265 615)". */
+/** Full legal entity string used in notices, e.g. "Every Voice Proprietary Limited (ABN 37 696 098 218)". */
 export const entityWithAbn = `${LEGAL.entity} (ABN ${LEGAL.abn})`
 
 /** Standard copyright line. */

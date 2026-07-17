@@ -16,11 +16,11 @@ export default function PrivacyPolicy() {
           <p className="text-xs font-semibold text-amber-900">⚠️ LEGAL REVIEW REQUIRED — AI-generated template, not legal advice</p>
           <p className="text-[11px] text-amber-800 mt-1">This policy must be reviewed by a qualified privacy lawyer and reconciled with the actual data practices of the hosting backend before go-live.</p>
         </div>
-        <p className="text-xs text-muted-foreground">Every Voice Proprietary Limited (ABN 86 768 265 615)</p>
+        <p className="text-xs text-muted-foreground">Every Voice Proprietary Limited (ABN 37 696 098 218)</p>
         <p className="text-xs text-muted-foreground mb-4">Last updated: 21 May 2026</p>
 
         <Section title="1. Who We Are">
-          <p>KinCare is operated by Every Voice Proprietary Limited (ABN 86 768 265 615), registered in Queensland, Australia. We are committed to protecting your privacy and handling your personal information responsibly under the Australian Privacy Act 1988 (Cth) and applicable international privacy law.</p>
+          <p>KinCare is operated by Every Voice Proprietary Limited (ABN 37 696 098 218), registered in Queensland, Australia. We are committed to protecting your privacy and handling your personal information responsibly under the Australian Privacy Act 1988 (Cth) and applicable international privacy law.</p>
         </Section>
 
         <Section title="2. What Information We Collect">
@@ -108,13 +108,13 @@ export default function PrivacyPolicy() {
         </Section>
 
         <Section title="12. Contact and Complaints">
-          <p>Every Voice Proprietary Limited (ABN 86 768 265 615)<br />Queensland, Australia<br /><a href="mailto:legal@everyvoice.com.au" className="text-primary">legal@everyvoice.com.au</a></p>
+          <p>Every Voice Proprietary Limited (ABN 37 696 098 218)<br />Queensland, Australia<br /><a href="mailto:legal@everyvoice.com.au" className="text-primary">legal@everyvoice.com.au</a></p>
           <p>If you are not satisfied with how we handle a privacy complaint you may contact the Office of the Australian Information Commissioner at <a href="https://oaic.gov.au" target="_blank" rel="noopener noreferrer" className="text-primary">oaic.gov.au</a> or 1300 363 992. EU users may contact their local data protection authority.</p>
         </Section>
 
         <div className="mt-8 pt-6 border-t border-border">
           <p className="text-[10px] text-muted-foreground text-center">
-            © 2026 Every Voice Proprietary Limited (ABN 86 768 265 615). All rights reserved.
+            © 2026 Every Voice Proprietary Limited (ABN 37 696 098 218). All rights reserved.
           </p>
         </div>
       </div>
