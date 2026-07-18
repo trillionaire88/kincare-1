@@ -77,6 +77,8 @@ function App() {
       <AuthProvider>
         <QueryClientProvider client={queryClientInstance}>
           <Router>
+            {/* PRISM: geometric background mounted once behind all routes */}
+            <div className="prism-bg" aria-hidden="true" />
             <AppRoutes />
           </Router>
           <Toaster />

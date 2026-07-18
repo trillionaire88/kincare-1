@@ -1,0 +1,133 @@
+/* PRISM — shared portfolio facelift layer for KinCare.
+   Visual-only. Every tint derives from THIS repo's own --primary (teal 174 84% 32%)
+   and --accent (amber 38 92% 50%) tokens — no new hues.
+   Motif: soft concentric rings + blurred orbs (kinship care rippling outward; warm, calm). */
+
+:root {
+  --prism-lt: color-mix(in oklab, hsl(var(--primary)) 86%, white);
+  --prism-dk: color-mix(in oklab, hsl(var(--primary)) 88%, black);
+  --prism-brand-grad: linear-gradient(135deg, var(--prism-lt), hsl(var(--primary)) 55%, var(--prism-dk));
+  --prism-glow: color-mix(in oklab, hsl(var(--primary)) 60%, transparent);
+  --prism-tint: color-mix(in oklab, hsl(var(--primary)) 6%, transparent);
+  --prism-ring: color-mix(in oklab, hsl(var(--primary)) 7%, transparent);
+  --prism-orb-1: color-mix(in oklab, hsl(var(--primary)) 30%, transparent);
+  --prism-orb-2: color-mix(in oklab, hsl(var(--accent)) 26%, transparent);
+  --prism-ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+.dark {
+  /* Rings/orbs read against the near-black dark surface at slightly higher alpha. */
+  --prism-ring: color-mix(in oklab, hsl(var(--primary)) 12%, transparent);
+  --prism-tint: color-mix(in oklab, hsl(var(--primary)) 10%, transparent);
+  --prism-orb-1: color-mix(in oklab, hsl(var(--primary)) 22%, transparent);
+  --prism-orb-2: color-mix(in oklab, hsl(var(--accent)) 18%, transparent);
+}
+
+/* ---------- Signature: shiny gradient button ---------- */
+.prism-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--prism-brand-grad);
+  color: hsl(var(--primary-foreground));
+  box-shadow: 0 1px 0 hsl(0 0% 100% / .25) inset, 0 6px 18px -6px var(--prism-glow);
+  transition: transform .16s var(--prism-ease), box-shadow .2s var(--prism-ease), filter .2s var(--prism-ease);
+}
+.prism-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(115deg, transparent 30%, hsl(0 0% 100% / .35) 48%, transparent 60%);
+  transform: translateX(-120%);
+  transition: transform .55s var(--prism-ease);
+}
+.prism-btn:hover {
+  transform: translateY(-1px);
+  filter: saturate(1.06) brightness(1.03);
+  box-shadow: 0 1px 0 hsl(0 0% 100% / .3) inset, 0 10px 26px -8px var(--prism-glow);
+}
+.prism-btn:hover::after { transform: translateX(120%); }
+.prism-btn:active { transform: translateY(0) scale(.985); }
+.prism-btn:focus-visible { outline: 2px solid var(--prism-lt); outline-offset: 2px; }
+
+/* ---------- Cards ---------- */
+.prism-card {
+  transition: transform .2s var(--prism-ease), box-shadow .2s var(--prism-ease), border-color .2s var(--prism-ease);
+}
+.prism-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in oklab, hsl(var(--primary)) 35%, transparent);
+  box-shadow: 0 14px 34px -18px var(--prism-glow);
+}
+
+/* ---------- Fields ---------- */
+.prism-field:focus-within,
+.prism-field:focus {
+  box-shadow: 0 0 0 3px color-mix(in oklab, hsl(var(--primary)) 18%, transparent);
+  border-color: hsl(var(--primary));
+}
+
+/* ---------- Nav underline ---------- */
+.prism-navlink { position: relative; }
+.prism-navlink::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--prism-brand-grad);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .2s var(--prism-ease);
+}
+.prism-navlink:hover::after,
+.prism-navlink[aria-current="page"]::after { transform: scaleX(1); }
+
+/* ---------- Geometric background: soft concentric rings + blurred orbs ---------- */
+.prism-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  /* Concentric rings rippling outward from an off-centre point — thin, calm, low alpha. */
+  background-image:
+    repeating-radial-gradient(circle at 82% -6%,
+      transparent 0 46px,
+      var(--prism-ring) 46px 47.4px,
+      transparent 47.4px 92px);
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 88%);
+  mask-image: linear-gradient(180deg, #000, transparent 88%);
+}
+/* Two blurred brand/accent orbs — warm depth without extra DOM. */
+.prism-bg::before,
+.prism-bg::after {
+  content: "";
+  position: absolute;
+  width: 44vw;
+  max-width: 460px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(70px);
+}
+.prism-bg::before {
+  top: -8%;
+  left: -6%;
+  background: radial-gradient(circle, var(--prism-orb-1), transparent 70%);
+}
+.prism-bg::after {
+  top: 30%;
+  right: -10%;
+  background: radial-gradient(circle, var(--prism-orb-2), transparent 70%);
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .prism-btn,
+  .prism-card,
+  .prism-navlink::after { transition: none !important; }
+  .prism-btn::after { display: none; }
+}

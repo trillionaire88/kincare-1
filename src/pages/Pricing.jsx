@@ -30,7 +30,7 @@ export default function Pricing() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-16">
+    <div className="min-h-screen pb-16">
       <div className="sticky top-0 z-10 bg-card border-b border-border px-4 py-3 flex items-center gap-3">
         <Link to="/settings" aria-label="Back to settings" className="p-1 rounded-lg hover:bg-muted">
           <ArrowLeft className="w-5 h-5 text-foreground" />

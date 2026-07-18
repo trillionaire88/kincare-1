@@ -22,7 +22,7 @@ const STEPS = [
 
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       {/* Nav */}
       <header className="px-5 py-4 flex items-center justify-between max-w-5xl mx-auto">
         <div className="flex items-center gap-2">
@@ -49,7 +49,7 @@ export default function Landing() {
           {APP.description}
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center mt-7">
-          <Link to="/login" className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground rounded-xl px-6 py-3 font-medium">
+          <Link to="/login" className="prism-btn inline-flex items-center justify-center gap-2 text-primary-foreground rounded-xl px-6 py-3 font-medium">
             Get started free <ArrowRight className="w-4 h-4" />
           </Link>
           <Link to="/pricing" className="inline-flex items-center justify-center gap-2 border border-border rounded-xl px-6 py-3 font-medium text-foreground">
@@ -132,7 +132,7 @@ export default function Landing() {
 
       {/* CTA */}
       <section className="px-5 py-12 text-center">
-        <Link to="/login" className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground rounded-xl px-6 py-3 font-medium">
+        <Link to="/login" className="prism-btn inline-flex items-center justify-center gap-2 text-primary-foreground rounded-xl px-6 py-3 font-medium">
           Start your free record <ArrowRight className="w-4 h-4" />
         </Link>
       </section>

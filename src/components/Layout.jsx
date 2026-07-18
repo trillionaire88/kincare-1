@@ -42,12 +42,12 @@ export default function Layout() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen flex flex-col">
       {/* Onboarding overlay */}
       {showOnboarding && <Onboarding onComplete={handleOnboardingComplete} />}
 
       {/* Header */}
-      <header className="bg-card border-b border-border px-4 py-3 flex items-center justify-between shrink-0">
+      <header className="sticky top-0 z-40 bg-card/85 supports-[backdrop-filter]:bg-card/70 backdrop-blur-md border-b border-border px-4 py-3 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
             <Heart className="w-4 h-4 text-primary-foreground fill-current" />
@@ -75,7 +75,7 @@ export default function Layout() {
 
       {/* Bottom Tab Navigation */}
       <nav
-        className="fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50"
+        className="fixed bottom-0 left-0 right-0 bg-card/85 supports-[backdrop-filter]:bg-card/70 backdrop-blur-md border-t border-border z-50"
         aria-label="Main navigation"
       >
         <div className="max-w-lg mx-auto flex items-center justify-around py-1.5 px-2">
