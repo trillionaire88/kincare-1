@@ -14,6 +14,10 @@
 //   5. the free-tier child limit is enforced server-side (2nd child fails). [0003]
 //   6. cross-user isolation — user B cannot read or write user A's rows.  [RLS]
 //   7. anon (no JWT) cannot read protected tables at all.                 [RLS]
+//   8. the MFA step-up gate is GRACEFUL — a carer who has never enrolled a
+//      factor reads and writes child records exactly as before.     [0006/0007]
+//   9. recovery-code hashes are unreachable from any client.             [0007]
+//  10. the account security log is append-only.                          [0007]
 //
 // Usage:
 //   supabase start && supabase db reset      # apply migrations 0001..000N
@@ -118,6 +122,52 @@ const B = await newUser('bob')
   if (error) pass(`anon read blocked (${error.code || error.message})`)
   else if (data.length === 0) pass('anon read returns 0 rows (RLS)')
   else fail('anon read blocked', `anon saw ${data.length} rows`)
+}
+
+// ---------------------------------------------------------------------------
+// MFA step-up gate (0006) — the point of these four is GRACEFULNESS. Alice and
+// Bob have never enrolled a factor, so the gate must be completely invisible to
+// them. If any of these fail, deploying 0006 would lock every existing carer out
+// of their child's records, which is worse than the hole it closes.
+// ---------------------------------------------------------------------------
+{
+  const { data, error } = await A.c.rpc('mfa_satisfied')
+  if (error) fail('mfa_satisfied() callable by authenticated', error.message)
+  else if (data === true) pass('mfa_satisfied() is TRUE for a never-enrolled carer (graceful)')
+  else fail('mfa_satisfied() graceful default', `returned ${data} — every existing carer is locked out`)
+}
+
+{
+  const { data, error } = await A.c.from('children').select('id')
+  if (error) fail('never-enrolled carer still reads child records', error.message)
+  else if (data.length > 0) pass('never-enrolled carer still reads child records (no lockout)')
+  else fail('never-enrolled carer still reads child records', '0 rows — the MFA gate is not graceful')
+
+  const w = await A.c.from('caseworker_notes')
+    .insert({ user_id: A.id, discussion_summary: 'probe' }).select().single()
+  if (w.error) fail('never-enrolled carer still writes gated tables', w.error.message)
+  else pass('never-enrolled carer still writes gated tables (WITH CHECK graceful)')
+}
+
+{
+  const { data, error } = await A.c.from('mfa_recovery_codes').select('*')
+  if (error) pass(`recovery codes unreachable from the client (${error.code || error.message})`)
+  else if (!data || data.length === 0) pass('recovery codes return 0 rows (force RLS, no policies)')
+  else fail('recovery codes unreachable', `client read ${data.length} hash rows`)
+}
+
+{
+  const ins = await A.c.from('auth_security_events')
+    .insert({ user_id: A.id, event: 'sign_in', device_label: 'probe' }).select().single()
+  if (ins.error) {
+    fail('security log is append-only', `insert failed: ${ins.error.message}`)
+  } else {
+    const { data, error } = await A.c.from('auth_security_events')
+      .update({ event: 'mfa_removed' }).eq('id', ins.data.id).select()
+    if (error) pass(`security log is append-only (${error.code || error.message})`)
+    else if (!data || data.length === 0) pass('security log update no-oped (append-only)')
+    else fail('security log is append-only', 'a logged event was rewritten')
+  }
 }
 
 console.log('\n=== RLS / PAYWALL PROBE ===')

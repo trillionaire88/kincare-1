@@ -32,10 +32,10 @@ npm run test         # 42 unit tests
 
 ```bash
 supabase start
-supabase db reset    # applies migrations 0001..0005 from zero, deterministically
+supabase db reset    # applies migrations 0001..0007 from zero, deterministically
 SUPABASE_URL=http://127.0.0.1:54421 \
 SUPABASE_ANON_KEY="$(supabase status -o json | jq -r .ANON_KEY)" \
-  node supabase/tests/rls_probe.mjs      # expect 9/9 pass
+  node supabase/tests/rls_probe.mjs      # expect 14/14 pass
 supabase stop
 ```
 
@@ -47,13 +47,22 @@ Re-run it against staging (step 4) before trusting the live security model.
 1. New Supabase project in **Sydney (`ap-southeast-2`)** so children's data stays
    in Australia.
 2. In the SQL editor run the migrations **in order**:
-   `supabase/migrations/0001 → 0002 → 0003 → 0004 → 0005`. Do not reorder — 0004
-   grants table access and **0005 must run after it** to lock down `profiles`.
-   (Or `supabase link` + `supabase db push` to apply them all in order.)
+   `supabase/migrations/0001 → 0002 → 0003 → 0004 → 0005 → 0006 → 0007`. Do not
+   reorder — 0004 grants table access and **0005 must run after it** to lock down
+   `profiles`; 0006 adds the MFA step-up gate and 0007 the recovery codes that
+   make it safe to arm. (Or `supabase link` + `supabase db push`.)
 3. Authentication → Providers → enable **Email**. Optionally enable Google/Apple
    (the UI already offers those buttons; configure the providers to use them).
-4. Project Settings → Database → enable **Point-in-Time Recovery / backups**.
-5. Project Settings → API → copy the **Project URL** and **anon public key** (for
+4. Authentication → **Multi-Factor Authentication → enable TOTP** (a Supabase
+   **Pro** feature; `supabase/config.toml` only governs the local stack). Until
+   this is on, `supabase.auth.mfa.enroll()` fails and Settings shows the error —
+   nothing else breaks, because the RLS gate is graceful for carers with no
+   verified factor. Then deploy the recovery function:
+   `supabase functions deploy mfa-recovery-codes`. **Deploy it before telling any
+   carer to turn two-step verification on**: without it there is no way back from
+   a lost phone, and no one else can open that child's record.
+5. Project Settings → Database → enable **Point-in-Time Recovery / backups**.
+6. Project Settings → API → copy the **Project URL** and **anon public key** (for
    step 6). Never expose the `service_role` key to the client.
 
 ## 4. Re-run the security probe against staging
@@ -61,7 +70,7 @@ Re-run it against staging (step 4) before trusting the live security model.
 ```bash
 SUPABASE_URL=https://YOUR-REF.supabase.co \
 SUPABASE_ANON_KEY=<staging anon key> \
-  node supabase/tests/rls_probe.mjs      # expect 9/9 pass
+  node supabase/tests/rls_probe.mjs      # expect 14/14 pass
 ```
 
 If email confirmation is ON in staging, temporarily disable it for the probe, or

@@ -42,20 +42,29 @@ confirm all are green. For backend changes also run the RLS probe (below).
 ## Backend & security (important)
 
 - **Migrations** live in `supabase/migrations/` and apply in filename order
-  `0001..0005`. Order matters: 0004 grants table access to `authenticated`, and
+  `0001..0007`. Order matters: 0004 grants table access to `authenticated`, and
   **0005 must run after it** to lock down `profiles` column privileges. Never
   reorder or hand-edit an already-applied migration; add a new numbered one.
+- **MFA step-up is enforced in RLS, not the router** (0006). Every child-record
+  table carries a RESTRICTIVE `*_require_mfa` policy calling `public.mfa_satisfied()`,
+  which is true when the caller's JWT says `aal2` **or** the caller has no verified
+  factor in `auth.mfa_factors`. That "or" is load-bearing: it keeps the gate
+  invisible to carers who never enrolled. Do not make it unconditional — with
+  owner-scoped rows and no household model, a locked-out carer's child records are
+  unreachable by anyone else. `RequireMfa` in the router is UX only and fails open.
 - **RLS** is on for every table, strictly owner-scoped. `profiles` billing/role
   columns (`plan`, `subscription_status`, `stripe_customer_id`, `role`) are NOT
   client-writable — only the Stripe webhook (service role) sets them. If you add a
   column a user may edit, extend the column grant in a new migration, not a blanket
   `grant update`.
 - **Edge functions** (`supabase/functions/`): `create-checkout-session` (server-side,
-  JWT-authed, price from env) and `stripe-webhook` (signature-verified, idempotent,
-  the sole source of entitlement). Never grant entitlement from the client.
+  JWT-authed, price from env), `stripe-webhook` (signature-verified, idempotent,
+  the sole source of entitlement), and `mfa-recovery-codes` (service-role; hashes,
+  issues and burns recovery codes — the only writer of `mfa_recovery_codes`, which
+  has FORCE RLS and zero policies). Never grant entitlement from the client.
 - **Prove the security model** after any migration/RLS change:
   `supabase start && supabase db reset` then
-  `SUPABASE_URL=… SUPABASE_ANON_KEY=… node supabase/tests/rls_probe.mjs` (expect 9/9).
+  `SUPABASE_URL=… SUPABASE_ANON_KEY=… node supabase/tests/rls_probe.mjs` (expect 14/14).
 - **Data model** is generated from `supabase/schema-source/*.json`; entity access in
   code is `api.entities.<Name>.list()/.filter()/.create()/...` (see `src/api/client.js`
   for the entity→table map).
@@ -86,4 +95,4 @@ confirm all are green. For backend changes also run the RLS probe (below).
 - Keep config env-driven; never hardcode the backend URL or any secret.
 - This app handles **sensitive data about children** (health, court, identifying info) —
   hold a high bar on input handling, logging, and access checks. When touching RLS,
-  grants, or the webhook, re-run the RLS probe and confirm 9/9.
+  grants, or the webhook, re-run the RLS probe and confirm 14/14.

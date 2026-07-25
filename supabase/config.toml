@@ -269,11 +269,17 @@ max_frequency = "5s"
 # 4152127777 = "123456"
 
 # Configure logged in session timeouts.
-# [auth.sessions]
+# Server-side backstop for the client-side idle cap in src/lib/session.js: GoTrue
+# itself refuses to refresh a session past these bounds, which a browser tab
+# cannot talk its way out of. Children's health, court and case records are the
+# payload here and carers share devices, so an unbounded session is not on.
+# NOTE: this file configures the LOCAL stack only — set the same two values in
+# the hosted project (Authentication -> Sessions) or they do not apply in prod.
+[auth.sessions]
 # Force log out after the specified duration.
-# timebox = "24h"
+timebox = "24h"
 # Force log out if the user has been inactive longer than the specified duration.
-# inactivity_timeout = "8h"
+inactivity_timeout = "8h"
 
 # This hook runs before a new user is created and allows developers to reject the request based on the incoming user object.
 # [auth.hook.before_user_created]
@@ -299,9 +305,14 @@ auth_token = "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
 max_enrolled_factors = 10
 
 # Control MFA via App Authenticator (TOTP)
+# ON so the local stack can exercise the enrol/challenge/recovery flow and the
+# MFA checks in supabase/tests/rls_probe.mjs. The hosted project needs the same
+# switch flipped in the dashboard (Authentication -> Multi-Factor Authentication)
+# — this file does not reach it. Leaving it off in prod breaks nothing: migration
+# 0006 is graceful, so a carer with no verified factor is unaffected.
 [auth.mfa.totp]
-enroll_enabled = false
-verify_enabled = false
+enroll_enabled = true
+verify_enabled = true
 
 # Configure MFA via Phone Messaging
 [auth.mfa.phone]

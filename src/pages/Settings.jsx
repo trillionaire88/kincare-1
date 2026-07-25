@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import SecuritySettings from "@/components/auth/SecuritySettings";
 import {
   ChevronRight, FileText, Shield, Info, MessageSquare,
   Star, Trash2, Download, LogOut, Heart
@@ -21,6 +22,9 @@ export default function Settings() {
         <h1 className="text-2xl font-bold text-foreground font-merriweather">Settings</h1>
         <p className="text-sm text-muted-foreground mt-1">Manage your account and app preferences</p>
       </div>
+
+      {/* Security: second factor, session revocation, account activity */}
+      <SecuritySettings />
 
       {/* Legal */}
       <SettingsSection title="Legal">

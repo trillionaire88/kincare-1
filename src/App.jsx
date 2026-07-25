@@ -5,6 +5,7 @@ import { queryClientInstance } from '@/lib/query-client'
 import { BrowserRouter as Router, Route, Routes, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import ErrorBoundary from '@/components/ErrorBoundary';
+import RequireMfa from '@/components/auth/RequireMfa';
 import Layout from './components/Layout';
 
 // Route-level code splitting keeps the initial bundle small (each screen loads on demand).
@@ -51,8 +52,11 @@ const AppRoutes = () => (
       <Route path="/legal/terms" element={<TermsOfService />} />
       <Route path="/legal/privacy" element={<PrivacyPolicy />} />
 
-      {/* Authenticated app */}
-      <Route element={<RequireAuth><Layout /></RequireAuth>}>
+      {/* Authenticated app. RequireMfa sits INSIDE RequireAuth and OUTSIDE
+          Layout so it covers both auth reads in this app — the AuthContext one
+          and Layout's own api.auth.me() — and so an OAuth callback, which lands
+          on an app route rather than /login, still hits the step-up prompt. */}
+      <Route element={<RequireAuth><RequireMfa><Layout /></RequireMfa></RequireAuth>}>
         <Route path="/" element={<Home />} />
         <Route path="/life-story" element={<LifeStory />} />
         <Route path="/care" element={<Care />} />

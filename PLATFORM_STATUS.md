@@ -26,8 +26,8 @@ keeper: one authenticated carer privately owns every row (there is no shared
 | Lint | `npm run lint` | clean |
 | Claims lint (TGA) | `npm run lint:claims` | clean (no banned clinical terms) |
 | Unit tests | `npm run test` | 42 passing (6 files) |
-| Migrations from zero | `supabase db reset` | 0001→0005 apply clean, deterministic |
-| RLS/paywall probe | `node supabase/tests/rls_probe.mjs` | 9/9 passing |
+| Migrations from zero | `supabase db reset` | 0001→0005 apply clean, deterministic (0006/0007 added since, not yet applied anywhere) |
+| RLS/paywall probe | `node supabase/tests/rls_probe.mjs` | was 9/9; now 14/14 expected (adds the MFA step-up + recovery checks) — **not yet run against 0006/0007** |
 
 ## Verified this pass (18 Jul 2026)
 
