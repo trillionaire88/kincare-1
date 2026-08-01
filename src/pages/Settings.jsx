@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import SecuritySettings from "@/components/auth/SecuritySettings";
+import { CONTACT } from "@/config/app";
 import {
   ChevronRight, FileText, Shield, Info, MessageSquare,
   Star, Trash2, Download, LogOut, Heart
@@ -62,7 +63,7 @@ export default function Settings() {
           © 2026 Every Voice Proprietary Limited (ABN 37 696 098 218)
         </p>
         <p className="text-[10px] text-muted-foreground">
-          Queensland, Australia · legal@everyvoice.com.au
+          Queensland, Australia · {CONTACT.legalEmail}
         </p>
       </div>
     </div>

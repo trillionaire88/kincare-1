@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft, Heart, ExternalLink } from "lucide-react";
+import { CONTACT } from "@/config/app";
 
 const APP_VERSION = "1.0.0";
 
@@ -48,10 +49,10 @@ export default function About() {
             Every Voice builds mobile applications for vulnerable and underserved communities across healthcare, mental health, legal aid, aged care, disability support, and community services.
           </p>
           <a
-            href="mailto:legal@everyvoice.com.au"
+            href={`mailto:${CONTACT.supportEmail}`}
             className="inline-flex items-center gap-1.5 text-xs text-primary font-medium"
           >
-            legal@everyvoice.com.au <ExternalLink className="w-3 h-3" />
+            {CONTACT.supportEmail} <ExternalLink className="w-3 h-3" />
           </a>
         </div>
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ChevronDown, ChevronUp } from "lucide-react";
+import { CONTACT } from "@/config/app";
 
 const FAQS = [
   {
@@ -72,7 +73,7 @@ export default function Help() {
         <div className="mt-6 bg-primary/5 rounded-2xl border border-primary/15 p-4">
           <p className="text-sm font-medium text-foreground mb-1">Need more help?</p>
           <p className="text-xs text-muted-foreground">
-            Contact us at <a href="mailto:legal@everyvoice.com.au" className="text-primary">legal@everyvoice.com.au</a> or use Settings › Contact Support.
+            Contact us at <a href={`mailto:${CONTACT.supportEmail}`} className="text-primary">{CONTACT.supportEmail}</a> or use Settings › Contact Support.
           </p>
         </div>
       </div>

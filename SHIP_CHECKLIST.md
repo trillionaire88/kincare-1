@@ -71,16 +71,17 @@ These do not block the app from running technically, but they **do** matter befo
 you market it or take money. They are copied from `HUMAN_ACTIONS.md`, which has more
 detail.
 
-- **Confirm the ABN.** The app's legal pages currently show *Every Voice Proprietary
-  Limited, ABN 86 768 265 615*. An internal brief lists a different ABN. Confirm the
-  correct legal entity and ABN; it is set in one place (`src/config/app.js`) and can
-  be corrected in minutes once you confirm it.
-- **Confirm the support email.** The app publishes `legal@everyvoice.com.au` as the
-  privacy/support contact. Make sure that mailbox exists and is monitored.
+- **Confirm the ABN.** The app's legal pages show *Every Voice Proprietary Limited,
+  ABN 37 696 098 218* (owner-confirmed). It is set in one place (`src/config/app.js`)
+  and can be corrected in minutes if it ever changes.
+- **Confirm the support email.** The app publishes `voicetoaction@outlook.com` (support,
+  help, billing) and `everyvoicedirector@outlook.com` (security, privacy, legal) as its
+  contacts. Make sure both mailboxes exist and are monitored.
 - **Lawyer review** of the in-app Privacy Policy and Terms and the documents in the
   `/compliance` folder — especially anything about **children's data**, the health
-  disclaimers, and the auto-renewing subscription wording. These currently carry
-  "draft for legal review" banners.
+  disclaimers, and the auto-renewing subscription wording. The internal
+  "draft for legal review" banners no longer appear on the in-app pages, so this
+  checklist and `HUMAN_ACTIONS.md` are the only record that the review is still owed.
 - **Trademark check** on the name "KinCare" (other Australian care brands use similar
   names — have a backup name ready).
 - **GST registration** check for your business against the A$75,000 threshold.

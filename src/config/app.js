@@ -29,9 +29,11 @@ export const LEGAL = {
 }
 
 export const CONTACT = {
-  // Existing verified address. A dedicated support@ alias can be substituted later.
-  supportEmail: 'legal@everyvoice.com.au',
-  legalEmail: 'legal@everyvoice.com.au',
+  // Owner-confirmed live mailboxes. Support/help/billing enquiries go to the
+  // general inbox; security, privacy-rights, takedown and data-subject requests
+  // go to the director inbox.
+  supportEmail: 'voicetoaction@outlook.com',
+  legalEmail: 'everyvoicedirector@outlook.com',
 }
 
 /** Full legal entity string used in notices, e.g. "Every Voice Proprietary Limited (ABN 37 696 098 218)". */

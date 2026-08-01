@@ -21,4 +21,4 @@ KinCare's position is unusual: children are **data subjects, not users**. The se
 1. Review the registered Code text and re-run this checklist (human action).
 2. Build the per-child authority/consent record (after scope confirmation).
 3. Add the ADM transparency statement to the privacy policy (adm_inventory.md).
-4. Resolve the `[VERIFY-LEGAL]` children's-privacy markers in the Privacy Policy and Terms with the lawyer.
+4. Settle the children's-privacy wording with the lawyer: Privacy Policy §9 (Children's Privacy) and Terms §6 (Children's Data Notice). The earlier `[VERIFY-LEGAL]` markers were removed from those user-facing pages, so this item is the record.

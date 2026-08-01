@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import { CONTACT } from "@/config/app";
 
 export default function TermsOfService() {
   return (
@@ -11,10 +12,6 @@ export default function TermsOfService() {
         <h1 className="text-base font-semibold text-foreground">Terms of Service</h1>
       </div>
       <div className="px-4 py-4 prose prose-sm max-w-none text-foreground">
-        <div className="not-prose mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3">
-          <p className="text-xs font-semibold text-amber-900">⚠️ LEGAL REVIEW REQUIRED — AI-generated template, not legal advice</p>
-          <p className="text-[11px] text-amber-800 mt-1">This document is a starting point and must be reviewed by a qualified lawyer for each jurisdiction in which the app operates before go-live.</p>
-        </div>
         <p className="text-xs text-muted-foreground">A product of Every Voice Proprietary Limited (ABN 37 696 098 218)</p>
         <p className="text-xs text-muted-foreground mb-4">Last updated: 21 May 2026 · Governing law: Queensland, Australia</p>
 
@@ -32,7 +29,7 @@ export default function TermsOfService() {
         </Section>
 
         <Section title="4. User Accounts">
-          <p>You are responsible for maintaining the confidentiality of your account credentials. You must not share your account or allow others to access it. You must notify us immediately of any unauthorised access at legal@everyvoice.com.au. We may suspend or terminate accounts that violate these terms or that we reasonably believe are used fraudulently or to cause harm.</p>
+          <p>You are responsible for maintaining the confidentiality of your account credentials. You must not share your account or allow others to access it. You must notify us immediately of any unauthorised access at {CONTACT.legalEmail}. We may suspend or terminate accounts that violate these terms or that we reasonably believe are used fraudulently or to cause harm.</p>
         </Section>
 
         <Section title="5. Acceptable Use">
@@ -60,7 +57,7 @@ export default function TermsOfService() {
 
           <div className="bg-purple-50 border border-purple-200 rounded-xl p-4 my-3">
             <p className="font-semibold text-purple-800 text-sm mb-2">Children's Data Notice</p>
-            <p className="text-xs text-purple-900">This application collects and stores sensitive information about children including health records, incident reports, legal matters, and life story content. You must have legal authority to manage records for any child you add. Do not add a child's records without appropriate authorisation. [VERIFY-LEGAL: this app involves minors and requires specific legal review of child data and child safety obligations before launch]</p>
+            <p className="text-xs text-purple-900">This application collects and stores sensitive information about children including health records, incident reports, legal matters, and life story content. You must have legal authority to manage records for any child you add. Do not add a child's records without appropriate authorisation.</p>
           </div>
 
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 my-3">
@@ -90,7 +87,7 @@ export default function TermsOfService() {
         </Section>
 
         <Section title="12. Contact">
-          <p>Every Voice Proprietary Limited (ABN 37 696 098 218)<br />Queensland, Australia<br /><a href="mailto:legal@everyvoice.com.au" className="text-primary">legal@everyvoice.com.au</a></p>
+          <p>Every Voice Proprietary Limited (ABN 37 696 098 218)<br />Queensland, Australia<br /><a href={`mailto:${CONTACT.legalEmail}`} className="text-primary">{CONTACT.legalEmail}</a></p>
         </Section>
 
         <div className="mt-8 pt-6 border-t border-border">

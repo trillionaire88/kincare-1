@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import { CONTACT } from "@/config/app";
 
 export default function PrivacyPolicy() {
   return (
@@ -12,10 +13,6 @@ export default function PrivacyPolicy() {
       </div>
 
       <div className="px-4 py-4 prose prose-sm max-w-none text-foreground">
-        <div className="not-prose mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3">
-          <p className="text-xs font-semibold text-amber-900">⚠️ LEGAL REVIEW REQUIRED — AI-generated template, not legal advice</p>
-          <p className="text-[11px] text-amber-800 mt-1">This policy must be reviewed by a qualified privacy lawyer and reconciled with the actual data practices of the hosting backend before go-live.</p>
-        </div>
         <p className="text-xs text-muted-foreground">Every Voice Proprietary Limited (ABN 37 696 098 218)</p>
         <p className="text-xs text-muted-foreground mb-4">Last updated: 21 May 2026</p>
 
@@ -75,8 +72,8 @@ export default function PrivacyPolicy() {
         </Section>
 
         <Section title="7. International Users">
-          <p><strong>EU/EEA users (GDPR):</strong> you have the right to access, correct, erase, restrict processing of, port and object to processing of your personal data, and to withdraw consent. Our legal bases are contract performance, legitimate interests and consent. Contact legal@everyvoice.com.au to exercise these rights. You may lodge a complaint with your local supervisory authority.</p>
-          <p><strong>California users (CCPA):</strong> you have the right to know what personal information we collect, use and disclose, to delete it, to opt out of its sale (we do not sell personal information), and to non-discrimination for exercising these rights. Contact legal@everyvoice.com.au.</p>
+          <p><strong>EU/EEA users (GDPR):</strong> you have the right to access, correct, erase, restrict processing of, port and object to processing of your personal data, and to withdraw consent. Our legal bases are contract performance, legitimate interests and consent. Contact {CONTACT.legalEmail} to exercise these rights. You may lodge a complaint with your local supervisory authority.</p>
+          <p><strong>California users (CCPA):</strong> you have the right to know what personal information we collect, use and disclose, to delete it, to opt out of its sale (we do not sell personal information), and to non-discrimination for exercising these rights. Contact {CONTACT.legalEmail}.</p>
           <p><strong>Canadian users (PIPEDA):</strong> we handle your personal information in accordance with PIPEDA; you may access and correct the personal information we hold.</p>
         </Section>
 
@@ -89,13 +86,10 @@ export default function PrivacyPolicy() {
             <li>Export your data in a portable JSON format (see Settings &gt; Account &gt; Export My Data)</li>
             <li>Opt out of non-essential communications</li>
           </ul>
-          <p>Contact <a href="mailto:legal@everyvoice.com.au" className="text-primary">legal@everyvoice.com.au</a>; we will respond within 30 days.</p>
+          <p>Contact <a href={`mailto:${CONTACT.legalEmail}`} className="text-primary">{CONTACT.legalEmail}</a>; we will respond within 30 days.</p>
         </Section>
 
         <Section title="9. Children's Privacy">
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 my-2">
-            <p className="text-xs text-amber-900 font-medium">[VERIFY-LEGAL: this app stores records about people under 18 and requires specific legal advice on COPPA, the Australian Privacy Act and applicable state laws before launch. Users must have legal authority (as a carer or guardian) to create records for any child.]</p>
-          </div>
           <p>KinCare is intended for use by adult carers and professionals managing records for children in their care. It is not intended to be used by or directly accessible to people under 18. Any person using this app to manage a child's records must have appropriate legal authority to do so.</p>
         </Section>
 
@@ -108,7 +102,7 @@ export default function PrivacyPolicy() {
         </Section>
 
         <Section title="12. Contact and Complaints">
-          <p>Every Voice Proprietary Limited (ABN 37 696 098 218)<br />Queensland, Australia<br /><a href="mailto:legal@everyvoice.com.au" className="text-primary">legal@everyvoice.com.au</a></p>
+          <p>Every Voice Proprietary Limited (ABN 37 696 098 218)<br />Queensland, Australia<br /><a href={`mailto:${CONTACT.legalEmail}`} className="text-primary">{CONTACT.legalEmail}</a></p>
           <p>If you are not satisfied with how we handle a privacy complaint you may contact the Office of the Australian Information Commissioner at <a href="https://oaic.gov.au" target="_blank" rel="noopener noreferrer" className="text-primary">oaic.gov.au</a> or 1300 363 992. EU users may contact their local data protection authority.</p>
         </Section>
 

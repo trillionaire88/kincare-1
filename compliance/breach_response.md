@@ -28,7 +28,7 @@ KinCare holds highly sensitive records about children (health, court, placement,
 
 ## Contacts
 
-- Privacy officer: Jeremy Whisson, Every Voice Pty Ltd — legal@everyvoice.com.au (confirm mailbox exists: HUMAN_ACTIONS.md)
+- Privacy officer: Jeremy Whisson, Every Voice Pty Ltd — everyvoicedirector@outlook.com
 - OAIC: oaic.gov.au, 1300 363 992
 
 ## Incident log
