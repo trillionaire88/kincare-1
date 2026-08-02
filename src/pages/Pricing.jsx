@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Check, ArrowLeft, Heart, Loader2 } from 'lucide-react'
 import { PLANS, FREE, ORG } from '@/lib/plans'
 import { startCheckout, isStripeConfigured } from '@/lib/checkout'
@@ -8,15 +8,31 @@ import { CONTACT, copyrightLine } from '@/config/app'
 import { Button } from '@/components/ui/button'
 
 export default function Pricing() {
-  const { planId: currentPlan } = useEntitlements()
+  const { user, planId: currentPlan } = useEntitlements()
+  const navigate = useNavigate()
+  const signedIn = Boolean(user)
   const [pendingPlan, setPendingPlan] = useState(null)
   const [error, setError] = useState('')
 
   const handleSelect = async (plan) => {
     setError('')
-    if (plan.id === FREE) return
+    if (plan.id === FREE) {
+      if (!signedIn) {
+        // "Get started" for a visitor = create an account.
+        navigate('/login')
+        return
+      }
+      // There is no self-serve downgrade; be honest and open a support email.
+      window.location.href = `mailto:${CONTACT.supportEmail}?subject=KinCare%20downgrade%20request`
+      return
+    }
     if (plan.id === ORG) {
       window.location.href = `mailto:${CONTACT.supportEmail}?subject=KinCare%20for%20organisations`
+      return
+    }
+    if (!signedIn) {
+      // Checkout needs an account; send them to sign in and come back here.
+      navigate(`/login?next=${encodeURIComponent('/pricing')}`)
       return
     }
     try {
@@ -32,7 +48,11 @@ export default function Pricing() {
   return (
     <div className="min-h-screen pb-16">
       <div className="sticky top-0 z-10 bg-card border-b border-border px-4 py-3 flex items-center gap-3">
-        <Link to="/settings" aria-label="Back to settings" className="p-1 rounded-lg hover:bg-muted">
+        <Link
+          to={signedIn ? '/settings' : '/welcome'}
+          aria-label={signedIn ? 'Back to settings' : 'Back to the KinCare home page'}
+          className="p-1 rounded-lg hover:bg-muted"
+        >
           <ArrowLeft className="w-5 h-5 text-foreground" />
         </Link>
         <h1 className="text-base font-semibold text-foreground">Plans &amp; pricing</h1>
@@ -62,7 +82,9 @@ export default function Pricing() {
 
         <div className="space-y-4">
           {PLANS.map((plan) => {
-            const isCurrent = plan.id === currentPlan
+            // Only a signed-in carer HAS a current plan; visitors see plain CTAs.
+            const isCurrent = signedIn && plan.id === currentPlan
+            const freeDowngrade = plan.id === FREE && signedIn && currentPlan !== FREE
             return (
               <div
                 key={plan.id}
@@ -109,6 +131,8 @@ export default function Pricing() {
                         <>
                           <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Starting checkout…
                         </>
+                      ) : freeDowngrade ? (
+                        'Contact us to downgrade'
                       ) : (
                         plan.cta
                       )}

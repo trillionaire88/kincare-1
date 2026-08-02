@@ -7,15 +7,22 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import SecuritySettings from "@/components/auth/SecuritySettings";
+import { useAuth } from "@/lib/AuthContext";
+import { describeSaveError } from "@/lib/saveError";
 import { CONTACT } from "@/config/app";
 import {
   ChevronRight, FileText, Shield, Info, MessageSquare,
-  Star, Trash2, Download, LogOut, Heart
+  Star, Trash2, Download, LogOut, Heart, CreditCard
 } from "lucide-react";
 
 const APP_VERSION = "1.0.0";
 
 export default function Settings() {
+  // Sign out through AuthContext rather than api.auth.logout() directly: it also
+  // clears the shared idle-session timestamp and sends the carer to /login, so a
+  // shared device is not left holding a stale "last active" anchor.
+  const { logout } = useAuth();
+
   return (
     <div className="pb-8 space-y-6 px-4 pt-4">
       {/* Header */}
@@ -43,12 +50,13 @@ export default function Settings() {
 
       {/* Account */}
       <SettingsSection title="Account">
+        <SettingsLink to="/pricing" icon={CreditCard} label="Plans & pricing" />
         <ExportDataItem />
         <DeleteAccountItem />
         <SettingsRow
           icon={LogOut}
           label="Sign Out"
-          onClick={() => api.auth.logout()}
+          onClick={() => logout()}
           danger
         />
       </SettingsSection>
@@ -111,22 +119,29 @@ function FeedbackItem() {
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   const handleSubmit = async () => {
     if (rating === 0) return;
     setSaving(true);
-    await api.entities.AppFeedback.create({
-      rating,
-      message,
-      app_version: APP_VERSION,
-      submitted_at: new Date().toISOString(),
-    });
-    setSaving(false);
-    setSubmitted(true);
+    setError("");
+    try {
+      await api.entities.AppFeedback.create({
+        rating,
+        message,
+        app_version: APP_VERSION,
+        submitted_at: new Date().toISOString(),
+      });
+      setSubmitted(true);
+    } catch (err) {
+      setError(describeSaveError(err, "Your feedback could not be sent. Check your connection and try again."));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setRating(0); setMessage(""); setSubmitted(false); } }}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setRating(0); setMessage(""); setSubmitted(false); setError(""); } }}>
       <DialogTrigger asChild>
         <button className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-muted/50 transition-colors">
           <div className="flex items-center gap-3">
@@ -171,6 +186,7 @@ function FeedbackItem() {
                 className="min-h-[80px] mt-1"
               />
             </div>
+            {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
             <Button onClick={handleSubmit} disabled={rating === 0 || saving} className="w-full">
               {saving ? "Sending..." : "Submit Feedback"}
             </Button>
@@ -184,45 +200,52 @@ function FeedbackItem() {
 function ExportDataItem() {
   const [open, setOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [error, setError] = useState("");
 
   const handleExport = async () => {
     setExporting(true);
-    const user = await api.auth.me();
-    const [children, dailyLogs, medications, medicationAdministrations, appointments, incidents, courtDates, visits, caseworkerNotes, chapters, memories, thingsAboutMe, careTeamContacts, householdMembers, carerWellbeing] = await Promise.all([
-      api.entities.Child.list(),
-      api.entities.DailyCareLog.list("-log_date"),
-      api.entities.Medication.list(),
-      api.entities.MedicationAdministration.list(),
-      api.entities.HealthAppointment.list(),
-      api.entities.Incident.list(),
-      api.entities.CourtDate.list(),
-      api.entities.ContactVisit.list(),
-      api.entities.CaseworkerNote.list(),
-      api.entities.LifeStoryChapter.list(),
-      api.entities.MemoryBoxItem.list(),
-      api.entities.ThingsAboutMe.list(),
-      api.entities.CareTeamContact.list(),
-      api.entities.HouseholdMember.list(),
-      api.entities.CarerWellbeing.list(),
-    ]);
-    const exportData = {
-      exported_at: new Date().toISOString(),
-      exported_by: user?.email,
-      children, dailyLogs, medications, medicationAdministrations, appointments, incidents, courtDates, visits, caseworkerNotes, chapters, memories, thingsAboutMe, careTeamContacts, householdMembers, carerWellbeing,
-    };
-    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `kincare-export-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    setExporting(false);
-    setOpen(false);
+    setError("");
+    try {
+      const user = await api.auth.me();
+      const [children, dailyLogs, medications, medicationAdministrations, appointments, incidents, courtDates, visits, caseworkerNotes, chapters, memories, thingsAboutMe, careTeamContacts, householdMembers, carerWellbeing] = await Promise.all([
+        api.entities.Child.list(),
+        api.entities.DailyCareLog.list("-log_date"),
+        api.entities.Medication.list(),
+        api.entities.MedicationAdministration.list(),
+        api.entities.HealthAppointment.list(),
+        api.entities.Incident.list(),
+        api.entities.CourtDate.list(),
+        api.entities.ContactVisit.list(),
+        api.entities.CaseworkerNote.list(),
+        api.entities.LifeStoryChapter.list(),
+        api.entities.MemoryBoxItem.list(),
+        api.entities.ThingsAboutMe.list(),
+        api.entities.CareTeamContact.list(),
+        api.entities.HouseholdMember.list(),
+        api.entities.CarerWellbeing.list(),
+      ]);
+      const exportData = {
+        exported_at: new Date().toISOString(),
+        exported_by: user?.email,
+        children, dailyLogs, medications, medicationAdministrations, appointments, incidents, courtDates, visits, caseworkerNotes, chapters, memories, thingsAboutMe, careTeamContacts, householdMembers, carerWellbeing,
+      };
+      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `kincare-export-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setOpen(false);
+    } catch (err) {
+      setError(describeSaveError(err, "The export could not be prepared. Check your connection and try again."));
+    } finally {
+      setExporting(false);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setError(""); }}>
       <DialogTrigger asChild>
         <button className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-muted/50 transition-colors">
           <div className="flex items-center gap-3">
@@ -241,6 +264,7 @@ function ExportDataItem() {
           <p className="text-xs text-muted-foreground">
             This is your right under the Australian Privacy Act and GDPR. The file will download to your device and is not sent anywhere.
           </p>
+          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
           <Button onClick={handleExport} disabled={exporting} className="w-full">
             {exporting ? "Preparing export…" : "Download My Data"}
           </Button>
@@ -255,22 +279,29 @@ function DeleteAccountItem() {
   const [confirm, setConfirm] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  const [error, setError] = useState("");
 
   const handleRequest = async () => {
     if (confirm !== "DELETE") return;
     setSubmitting(true);
-    const user = await api.auth.me();
-    await api.entities.AccountDeletionRequest.create({
-      user_email: user?.email,
-      requested_at: new Date().toISOString(),
-      status: "pending",
-    });
-    setSubmitting(false);
-    setDone(true);
+    setError("");
+    try {
+      const user = await api.auth.me();
+      await api.entities.AccountDeletionRequest.create({
+        user_email: user?.email,
+        requested_at: new Date().toISOString(),
+        status: "pending",
+      });
+      setDone(true);
+    } catch (err) {
+      setError(describeSaveError(err, "Your request could not be submitted. Check your connection and try again, or email us via Contact Support."));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setConfirm(""); setDone(false); } }}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setConfirm(""); setDone(false); setError(""); } }}>
       <DialogTrigger asChild>
         <button className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-muted/50 transition-colors">
           <div className="flex items-center gap-3">
@@ -307,6 +338,7 @@ function DeleteAccountItem() {
                 placeholder="DELETE"
               />
             </div>
+            {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
             <Button
               onClick={handleRequest}
               disabled={confirm !== "DELETE" || submitting}
@@ -315,9 +347,6 @@ function DeleteAccountItem() {
             >
               {submitting ? "Submitting…" : "Request Account Deletion"}
             </Button>
-            <p className="text-[10px] text-muted-foreground text-center">
-              [VERIFY-GENERAL: end-to-end account and data deletion pipeline must be completed and verified before store submission]
-            </p>
           </div>
         )}
       </DialogContent>

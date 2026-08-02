@@ -11,6 +11,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Scale, MapPin, MessageSquare, Plus, Clock } from "lucide-react";
 import moment from "moment";
 import LegalDisclaimer from "../components/LegalDisclaimer";
+import NoChildYet from "../components/NoChildYet";
+import { describeSaveError } from "@/lib/saveError";
 
 export default function CourtCase() {
   const [children, setChildren] = useState([]);
@@ -45,6 +47,10 @@ export default function CourtCase() {
 
   if (loading) {
     return <div className="flex items-center justify-center h-[60vh]"><div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" /></div>;
+  }
+
+  if (children.length === 0) {
+    return <NoChildYet what="A court and case record" />;
   }
 
   return (
@@ -195,20 +201,27 @@ function EmptyState({ text }) {
 function AddCourtDateDialog({ childId, onSaved }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const [form, setForm] = useState({ court_name: "", hearing_date: "", hearing_time: "", location: "", matter_type: "care_and_protection", what_being_sought: "", legal_representatives: "" });
 
   const handleSave = async () => {
     if (!form.court_name || !form.hearing_date) return;
     setSaving(true);
-    await api.entities.CourtDate.create({ child_id: childId, ...form });
-    setSaving(false);
-    setOpen(false);
-    setForm({ court_name: "", hearing_date: "", hearing_time: "", location: "", matter_type: "care_and_protection", what_being_sought: "", legal_representatives: "" });
-    onSaved?.();
+    setError("");
+    try {
+      await api.entities.CourtDate.create({ child_id: childId, ...form });
+      setOpen(false);
+      setForm({ court_name: "", hearing_date: "", hearing_time: "", location: "", matter_type: "care_and_protection", what_being_sought: "", legal_representatives: "" });
+      onSaved?.();
+    } catch (err) {
+      setError(describeSaveError(err, "This court date could not be saved. Check your connection and try again."));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setError(""); }}>
       <DialogTrigger asChild><Button size="sm" variant="outline" className="gap-1"><Plus className="w-3.5 h-3.5" /> Add</Button></DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>Add Court Date</DialogTitle></DialogHeader>
@@ -232,6 +245,7 @@ function AddCourtDateDialog({ childId, onSaved }) {
           <div><Label className="text-xs">Location</Label><Input value={form.location} onChange={(e) => setForm((p) => ({ ...p, location: e.target.value }))} /></div>
           <div><Label className="text-xs">What Is Being Sought</Label><Textarea value={form.what_being_sought} onChange={(e) => setForm((p) => ({ ...p, what_being_sought: e.target.value }))} /></div>
           <div><Label className="text-xs">Legal Representatives</Label><Input value={form.legal_representatives} onChange={(e) => setForm((p) => ({ ...p, legal_representatives: e.target.value }))} /></div>
+          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
           <Button onClick={handleSave} disabled={!form.court_name || !form.hearing_date || saving} className="w-full">{saving ? "Saving..." : "Add Court Date"}</Button>
         </div>
       </DialogContent>
@@ -242,20 +256,27 @@ function AddCourtDateDialog({ childId, onSaved }) {
 function AddContactVisitDialog({ childId, onSaved }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const [form, setForm] = useState({ visit_date: "", visit_time: "", location: "", attendees: "", supervisor_name: "", duration_minutes: "", child_before: "", child_during: "", child_after: "", concerns: "", notes: "" });
 
   const handleSave = async () => {
     if (!form.visit_date) return;
     setSaving(true);
-    await api.entities.ContactVisit.create({ child_id: childId, ...form, duration_minutes: form.duration_minutes ? parseInt(form.duration_minutes) : undefined });
-    setSaving(false);
-    setOpen(false);
-    setForm({ visit_date: "", visit_time: "", location: "", attendees: "", supervisor_name: "", duration_minutes: "", child_before: "", child_during: "", child_after: "", concerns: "", notes: "" });
-    onSaved?.();
+    setError("");
+    try {
+      await api.entities.ContactVisit.create({ child_id: childId, ...form, duration_minutes: form.duration_minutes ? parseInt(form.duration_minutes) : undefined });
+      setOpen(false);
+      setForm({ visit_date: "", visit_time: "", location: "", attendees: "", supervisor_name: "", duration_minutes: "", child_before: "", child_during: "", child_after: "", concerns: "", notes: "" });
+      onSaved?.();
+    } catch (err) {
+      setError(describeSaveError(err, "This visit could not be saved. Check your connection and try again."));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setError(""); }}>
       <DialogTrigger asChild><Button size="sm" variant="outline" className="gap-1"><Plus className="w-3.5 h-3.5" /> Log Visit</Button></DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>Log Contact Visit</DialogTitle></DialogHeader>
@@ -271,6 +292,7 @@ function AddContactVisitDialog({ childId, onSaved }) {
           <div><Label className="text-xs">Child During Visit</Label><Textarea value={form.child_during} onChange={(e) => setForm((p) => ({ ...p, child_during: e.target.value }))} placeholder="How was the child during..." /></div>
           <div><Label className="text-xs">Child After Visit</Label><Textarea value={form.child_after} onChange={(e) => setForm((p) => ({ ...p, child_after: e.target.value }))} placeholder="How was the child after..." /></div>
           <div><Label className="text-xs">Concerns</Label><Textarea value={form.concerns} onChange={(e) => setForm((p) => ({ ...p, concerns: e.target.value }))} /></div>
+          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
           <Button onClick={handleSave} disabled={!form.visit_date || saving} className="w-full">{saving ? "Saving..." : "Log Visit"}</Button>
         </div>
       </DialogContent>
@@ -281,20 +303,27 @@ function AddContactVisitDialog({ childId, onSaved }) {
 function AddCaseworkerNoteDialog({ childId, onSaved }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const [form, setForm] = useState({ communication_date: moment().format("YYYY-MM-DD"), initiated_by: "carer", discussion_summary: "", actions_agreed: "" });
 
   const handleSave = async () => {
     if (!form.discussion_summary) return;
     setSaving(true);
-    await api.entities.CaseworkerNote.create({ child_id: childId, ...form });
-    setSaving(false);
-    setOpen(false);
-    setForm({ communication_date: moment().format("YYYY-MM-DD"), initiated_by: "carer", discussion_summary: "", actions_agreed: "" });
-    onSaved?.();
+    setError("");
+    try {
+      await api.entities.CaseworkerNote.create({ child_id: childId, ...form });
+      setOpen(false);
+      setForm({ communication_date: moment().format("YYYY-MM-DD"), initiated_by: "carer", discussion_summary: "", actions_agreed: "" });
+      onSaved?.();
+    } catch (err) {
+      setError(describeSaveError(err, "This communication could not be saved. Check your connection and try again."));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setError(""); }}>
       <DialogTrigger asChild><Button size="sm" variant="outline" className="gap-1"><Plus className="w-3.5 h-3.5" /> Log</Button></DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>Log Communication</DialogTitle></DialogHeader>
@@ -314,6 +343,7 @@ function AddCaseworkerNoteDialog({ childId, onSaved }) {
           </div>
           <div><Label className="text-xs">Discussion Summary *</Label><Textarea value={form.discussion_summary} onChange={(e) => setForm((p) => ({ ...p, discussion_summary: e.target.value }))} className="min-h-[100px]" placeholder="What was discussed..." /></div>
           <div><Label className="text-xs">Actions Agreed</Label><Textarea value={form.actions_agreed} onChange={(e) => setForm((p) => ({ ...p, actions_agreed: e.target.value }))} placeholder="What actions were agreed on..." /></div>
+          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
           <Button onClick={handleSave} disabled={!form.discussion_summary || saving} className="w-full">{saving ? "Saving..." : "Save"}</Button>
         </div>
       </DialogContent>

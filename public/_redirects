@@ -1,0 +1,4 @@
+# SPA fallback (Netlify / Cloudflare Pages): serve index.html for every path so
+# a direct visit or refresh on a client-side route (/pricing, /legal/terms, …)
+# never 404s at the host.
+/*    /index.html   200

@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { PenLine, X, Check } from "lucide-react";
 import moment from "moment";
+import { describeSaveError } from "@/lib/saveError";
 
 const moodOptions = [
   { value: "settled", label: "😊 Settled", color: "bg-success/10 text-success border-success/20" },
@@ -19,6 +20,7 @@ const moodOptions = [
 export default function DailyCareLogForm({ childId, onLogSaved }) {
   const [isOpen, setIsOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const [form, setForm] = useState({
     overall_status: "",
     sleep_quality: "",
@@ -36,20 +38,26 @@ export default function DailyCareLogForm({ childId, onLogSaved }) {
   const handleSave = async () => {
     if (!form.overall_status) return;
     setSaving(true);
-    await api.entities.DailyCareLog.create({
-      child_id: childId,
-      log_date: moment().format("YYYY-MM-DD"),
-      ...form,
-      sleep_hours: form.sleep_hours ? parseFloat(form.sleep_hours) : undefined,
-    });
-    setSaving(false);
-    setIsOpen(false);
-    setForm({
-      overall_status: "", sleep_quality: "", sleep_hours: "", eating_status: "",
-      school_attended: true, school_absence_reason: "", mood_description: "",
-      notable_events: "", concerns: "",
-    });
-    onLogSaved?.();
+    setError("");
+    try {
+      await api.entities.DailyCareLog.create({
+        child_id: childId,
+        log_date: moment().format("YYYY-MM-DD"),
+        ...form,
+        sleep_hours: form.sleep_hours ? parseFloat(form.sleep_hours) : undefined,
+      });
+      setIsOpen(false);
+      setForm({
+        overall_status: "", sleep_quality: "", sleep_hours: "", eating_status: "",
+        school_attended: true, school_absence_reason: "", mood_description: "",
+        notable_events: "", concerns: "",
+      });
+      onLogSaved?.();
+    } catch (err) {
+      setError(describeSaveError(err, "Today's log could not be saved. Check your connection and try again."));
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (!isOpen) {
@@ -196,6 +204,8 @@ export default function DailyCareLogForm({ childId, onLogSaved }) {
             className="min-h-[60px]"
           />
         </div>
+
+        {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
 
         <Button
           onClick={handleSave}

@@ -1,12 +1,23 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { CONTACT } from "@/config/app";
 
 export default function TermsOfService() {
+  // This page is mounted twice: at /settings/terms inside the signed-in app, and
+  // at /legal/terms for visitors arriving from the landing page or login screen.
+  // Back must follow the door they came in by — a fixed link to /settings sent a
+  // signed-out reader into a login form.
+  const isPublic = useLocation().pathname.startsWith("/legal");
+  const backTo = isPublic ? "/welcome" : "/settings";
+
   return (
     <div className="pb-8">
       <div className="sticky top-0 bg-card border-b border-border px-4 py-3 flex items-center gap-3 z-10">
-        <Link to="/settings" className="p-1 rounded-lg hover:bg-muted">
+        <Link
+          to={backTo}
+          aria-label={isPublic ? "Back to the KinCare home page" : "Back to settings"}
+          className="p-1 rounded-lg hover:bg-muted"
+        >
           <ArrowLeft className="w-5 h-5 text-foreground" />
         </Link>
         <h1 className="text-base font-semibold text-foreground">Terms of Service</h1>
@@ -71,7 +82,7 @@ export default function TermsOfService() {
         </Section>
 
         <Section title="8. Privacy">
-          <p>Your use of this application is also governed by our <Link to="/settings/privacy" className="text-primary underline">Privacy Policy</Link>, which is incorporated into these terms by reference. By using this application you consent to the collection, use and disclosure of your information as described in the Privacy Policy.</p>
+          <p>Your use of this application is also governed by our <Link to={isPublic ? "/legal/privacy" : "/settings/privacy"} className="text-primary underline">Privacy Policy</Link>, which is incorporated into these terms by reference. By using this application you consent to the collection, use and disclosure of your information as described in the Privacy Policy.</p>
         </Section>
 
         <Section title="9. Changes to Terms">

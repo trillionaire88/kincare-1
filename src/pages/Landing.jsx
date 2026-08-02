@@ -117,17 +117,14 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Trust — testimonials are placeholders; do not present as real */}
+      {/* Trust. No testimonials are shown because none exist yet — never publish
+          fabricated quotes or statistics here; add real, attributable ones only. */}
       <section className="px-5 py-14 max-w-3xl mx-auto text-center">
         <ShieldCheck className="w-8 h-8 text-primary mx-auto mb-3" />
         <h2 className="text-xl font-bold text-foreground font-merriweather">Built for the people who show up every day</h2>
         <p className="text-sm text-muted-foreground mt-2">
           KinCare keeps sensitive records private to the carer who creates them, transmitted over encrypted connections.
         </p>
-        <div className="mt-6 rounded-xl border border-dashed border-border p-4 text-xs text-muted-foreground">
-          TESTIMONIAL PLACEHOLDER — replace with a real, attributable customer quote before launch.
-          Do not publish fabricated testimonials or statistics.
-        </div>
       </section>
 
       {/* CTA */}

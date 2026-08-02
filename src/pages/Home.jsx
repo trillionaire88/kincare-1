@@ -99,7 +99,9 @@ export default function Home() {
             courtDates={courtDates}
             contactVisits={contactVisits}
           />
-          <DailyCareLogForm childId={selectedChildId} onLogSaved={() => {}} />
+          {/* No onLogSaved callback: nothing on this screen renders daily logs,
+              so there is nothing to refresh after one is saved. */}
+          <DailyCareLogForm childId={selectedChildId} />
           <AlertsUpcoming
             courtDates={courtDates}
             appointments={appointments}

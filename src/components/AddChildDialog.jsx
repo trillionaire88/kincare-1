@@ -8,10 +8,12 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Sparkles } from "lucide-react";
 import { useEntitlements } from "@/lib/useEntitlements";
+import { describeSaveError } from "@/lib/saveError";
 
 export default function AddChildDialog({ onChildAdded, childCount = 0 }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const { canAddChild, plan } = useEntitlements();
   const allowed = canAddChild(childCount);
   const [form, setForm] = useState({
@@ -24,15 +26,21 @@ export default function AddChildDialog({ onChildAdded, childCount = 0 }) {
   const handleSave = async () => {
     if (!form.first_name || !form.last_name || !form.dob) return;
     setSaving(true);
-    await api.entities.Child.create(form);
-    setSaving(false);
-    setOpen(false);
-    setForm({ first_name: "", last_name: "", preferred_name: "", dob: "", placement_start_date: "", placement_type: "long_term", status: "active" });
-    onChildAdded?.();
+    setError("");
+    try {
+      await api.entities.Child.create(form);
+      setOpen(false);
+      setForm({ first_name: "", last_name: "", preferred_name: "", dob: "", placement_start_date: "", placement_type: "long_term", status: "active" });
+      onChildAdded?.();
+    } catch (err) {
+      setError(describeSaveError(err, "This child could not be added. Check your connection and try again."));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setError(""); }}>
       <DialogTrigger asChild>
         <Button size="sm" className="gap-1.5">
           <Plus className="w-4 h-4" /> Add Child
@@ -100,6 +108,7 @@ export default function AddChildDialog({ onChildAdded, childCount = 0 }) {
               </SelectContent>
             </Select>
           </div>
+          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
           <Button onClick={handleSave} disabled={!form.first_name || !form.last_name || !form.dob || saving} className="w-full">
             {saving ? "Adding..." : "Add Child"}
           </Button>

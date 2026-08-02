@@ -12,6 +12,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Slider } from "@/components/ui/slider";
 import { Users, Home, Heart, Shield, Phone, Mail, Plus } from "lucide-react";
 import moment from "moment";
+import { Link } from "react-router-dom";
+import { describeSaveError } from "@/lib/saveError";
 
 export default function Network() {
   const [children, setChildren] = useState([]);
@@ -90,13 +92,22 @@ export default function Network() {
           </TabsList>
         </div>
 
-        {/* Care Team */}
+        {/* Care Team. Unlike Household and Wellbeing (which belong to the carer),
+            every contact here is filed against a child — so with no child added
+            there is nothing to file against and the Add button is not offered. */}
         <TabsContent value="team" className="mt-4 px-4 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-bold text-foreground font-merriweather">Care Team</h3>
-            <AddContactDialog childId={selectedChildId} onSaved={loadData} />
+            {selectedChildId && <AddContactDialog childId={selectedChildId} onSaved={loadData} />}
           </div>
-          {contacts.length === 0 ? (
+          {!selectedChildId ? (
+            <div className="text-center py-8 space-y-3">
+              <p className="text-sm text-muted-foreground">
+                A care team belongs to a child, so add the child first on the Home screen.
+              </p>
+              <Button asChild variant="outline" size="sm"><Link to="/">Go to Home</Link></Button>
+            </div>
+          ) : contacts.length === 0 ? (
             <EmptyState text="No care team members added yet." />
           ) : (
             <div className="space-y-2">
@@ -210,20 +221,27 @@ function EmptyState({ text }) {
 function AddContactDialog({ childId, onSaved }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const [form, setForm] = useState({ name: "", role: "caseworker", organisation: "", phone: "", email: "", notes: "", is_emergency_contact: false });
 
   const handleSave = async () => {
     if (!form.name) return;
     setSaving(true);
-    await api.entities.CareTeamContact.create({ child_id: childId, ...form });
-    setSaving(false);
-    setOpen(false);
-    setForm({ name: "", role: "caseworker", organisation: "", phone: "", email: "", notes: "", is_emergency_contact: false });
-    onSaved?.();
+    setError("");
+    try {
+      await api.entities.CareTeamContact.create({ child_id: childId, ...form });
+      setOpen(false);
+      setForm({ name: "", role: "caseworker", organisation: "", phone: "", email: "", notes: "", is_emergency_contact: false });
+      onSaved?.();
+    } catch (err) {
+      setError(describeSaveError(err, "This contact could not be saved. Check your connection and try again."));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setError(""); }}>
       <DialogTrigger asChild><Button size="sm" variant="outline" className="gap-1"><Plus className="w-3.5 h-3.5" /> Add</Button></DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>Add Care Team Member</DialogTitle></DialogHeader>
@@ -264,6 +282,7 @@ function AddContactDialog({ childId, onSaved }) {
             <Label className="text-sm">Emergency Contact</Label>
             <Switch checked={form.is_emergency_contact} onCheckedChange={(v) => setForm((p) => ({ ...p, is_emergency_contact: v }))} />
           </div>
+          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
           <Button onClick={handleSave} disabled={!form.name || saving} className="w-full">{saving ? "Saving..." : "Add Contact"}</Button>
         </div>
       </DialogContent>
@@ -274,20 +293,27 @@ function AddContactDialog({ childId, onSaved }) {
 function AddHouseholdDialog({ onSaved }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const [form, setForm] = useState({ name: "", relationship: "", dob: "", wwc_number: "", wwc_expiry_date: "" });
 
   const handleSave = async () => {
     if (!form.name || !form.relationship) return;
     setSaving(true);
-    await api.entities.HouseholdMember.create(form);
-    setSaving(false);
-    setOpen(false);
-    setForm({ name: "", relationship: "", dob: "", wwc_number: "", wwc_expiry_date: "" });
-    onSaved?.();
+    setError("");
+    try {
+      await api.entities.HouseholdMember.create(form);
+      setOpen(false);
+      setForm({ name: "", relationship: "", dob: "", wwc_number: "", wwc_expiry_date: "" });
+      onSaved?.();
+    } catch (err) {
+      setError(describeSaveError(err, "This household member could not be saved. Check your connection and try again."));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setError(""); }}>
       <DialogTrigger asChild><Button size="sm" variant="outline" className="gap-1"><Plus className="w-3.5 h-3.5" /> Add</Button></DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>Add Household Member</DialogTitle></DialogHeader>
@@ -305,6 +331,7 @@ function AddHouseholdDialog({ onSaved }) {
           <div><Label className="text-xs">Date of Birth</Label><Input type="date" value={form.dob} onChange={(e) => setForm((p) => ({ ...p, dob: e.target.value }))} /></div>
           <div><Label className="text-xs">WWC Number</Label><Input value={form.wwc_number} onChange={(e) => setForm((p) => ({ ...p, wwc_number: e.target.value }))} /></div>
           <div><Label className="text-xs">WWC Expiry Date</Label><Input type="date" value={form.wwc_expiry_date} onChange={(e) => setForm((p) => ({ ...p, wwc_expiry_date: e.target.value }))} /></div>
+          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
           <Button onClick={handleSave} disabled={!form.name || !form.relationship || saving} className="w-full">{saving ? "Saving..." : "Add Member"}</Button>
         </div>
       </DialogContent>
@@ -315,6 +342,7 @@ function AddHouseholdDialog({ onSaved }) {
 function AddWellbeingDialog({ onSaved }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const [form, setForm] = useState({
     week_commencing: moment().startOf("week").format("YYYY-MM-DD"),
     overall_score: 5,
@@ -326,15 +354,21 @@ function AddWellbeingDialog({ onSaved }) {
 
   const handleSave = async () => {
     setSaving(true);
-    await api.entities.CarerWellbeing.create(form);
-    setSaving(false);
-    setOpen(false);
-    setForm({ week_commencing: moment().startOf("week").format("YYYY-MM-DD"), overall_score: 5, support_adequate: true, placement_sustainable: true, what_is_needed: "", notes: "" });
-    onSaved?.();
+    setError("");
+    try {
+      await api.entities.CarerWellbeing.create(form);
+      setOpen(false);
+      setForm({ week_commencing: moment().startOf("week").format("YYYY-MM-DD"), overall_score: 5, support_adequate: true, placement_sustainable: true, what_is_needed: "", notes: "" });
+      onSaved?.();
+    } catch (err) {
+      setError(describeSaveError(err, "This check-in could not be saved. Check your connection and try again."));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setError(""); }}>
       <DialogTrigger asChild>
         <Button variant="outline" className="w-full gap-2">
           <Heart className="w-4 h-4" /> Weekly Check-In
@@ -369,6 +403,7 @@ function AddWellbeingDialog({ onSaved }) {
             <Label className="text-xs">Private notes</Label>
             <Textarea value={form.notes} onChange={(e) => setForm((p) => ({ ...p, notes: e.target.value }))} placeholder="Anything else on your mind..." />
           </div>
+          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
           <Button onClick={handleSave} disabled={saving} className="w-full">{saving ? "Saving..." : "Save Check-In"}</Button>
         </div>
       </DialogContent>

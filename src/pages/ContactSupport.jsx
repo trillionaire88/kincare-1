@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { api } from "@/api/client";
+import { describeSaveError } from "@/lib/saveError";
 
 const APP_VERSION = "1.0.0";
 
@@ -13,17 +14,24 @@ export default function ContactSupport() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState("");
 
   const handleSubmit = async () => {
     if (!form.name || !form.email || !form.message) return;
     setSubmitting(true);
-    await api.entities.SupportRequest.create({
-      ...form,
-      app_version: APP_VERSION,
-      submitted_at: new Date().toISOString(),
-    });
-    setSubmitting(false);
-    setSubmitted(true);
+    setError("");
+    try {
+      await api.entities.SupportRequest.create({
+        ...form,
+        app_version: APP_VERSION,
+        submitted_at: new Date().toISOString(),
+      });
+      setSubmitted(true);
+    } catch (err) {
+      setError(describeSaveError(err, "Your message could not be sent. Check your connection and try again."));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -83,6 +91,7 @@ export default function ContactSupport() {
               />
             </div>
             <p className="text-[10px] text-muted-foreground">App version: {APP_VERSION}</p>
+            {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
             <Button
               onClick={handleSubmit}
               disabled={!form.name || !form.email || !form.message || submitting}

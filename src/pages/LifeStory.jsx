@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { BookOpen, Heart, Box, Globe, Plus } from "lucide-react";
+import NoChildYet from "../components/NoChildYet";
+import { describeSaveError } from "@/lib/saveError";
 
 export default function LifeStory() {
   const [children, setChildren] = useState([]);
@@ -59,6 +61,10 @@ export default function LifeStory() {
         <div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
       </div>
     );
+  }
+
+  if (children.length === 0) {
+    return <NoChildYet what="A life story" />;
   }
 
   return (
@@ -173,20 +179,27 @@ function EmptyState({ icon: Icon, text }) {
 function AddChapterDialog({ childId, onSaved }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const [form, setForm] = useState({ chapter_type: "custom", title: "", content: "", date_range: "" });
 
   const handleSave = async () => {
     if (!form.title || !form.content) return;
     setSaving(true);
-    await api.entities.LifeStoryChapter.create({ child_id: childId, ...form });
-    setSaving(false);
-    setOpen(false);
-    setForm({ chapter_type: "custom", title: "", content: "", date_range: "" });
-    onSaved?.();
+    setError("");
+    try {
+      await api.entities.LifeStoryChapter.create({ child_id: childId, ...form });
+      setOpen(false);
+      setForm({ chapter_type: "custom", title: "", content: "", date_range: "" });
+      onSaved?.();
+    } catch (err) {
+      setError(describeSaveError(err, "This chapter could not be saved. Check your connection and try again."));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setError(""); }}>
       <DialogTrigger asChild>
         <Button size="sm" variant="outline" className="gap-1"><Plus className="w-3.5 h-3.5" /> Add Chapter</Button>
       </DialogTrigger>
@@ -216,6 +229,7 @@ function AddChapterDialog({ childId, onSaved }) {
             <Label className="text-xs">Date Range</Label>
             <Input value={form.date_range} onChange={(e) => setForm((p) => ({ ...p, date_range: e.target.value }))} placeholder="e.g. 2020-2022" />
           </div>
+          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
           <Button onClick={handleSave} disabled={!form.title || !form.content || saving} className="w-full">
             {saving ? "Saving..." : "Save Chapter"}
           </Button>
@@ -228,26 +242,39 @@ function AddChapterDialog({ childId, onSaved }) {
 function AddMemoryDialog({ childId, onSaved }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const [form, setForm] = useState({ item_type: "photo", caption: "", date_of_item: "", who_was_there: "" });
 
   const handleSave = async () => {
     if (!form.caption) return;
     setSaving(true);
-    await api.entities.MemoryBoxItem.create({ child_id: childId, ...form });
-    setSaving(false);
-    setOpen(false);
-    setForm({ item_type: "photo", caption: "", date_of_item: "", who_was_there: "" });
-    onSaved?.();
+    setError("");
+    try {
+      await api.entities.MemoryBoxItem.create({ child_id: childId, ...form });
+      setOpen(false);
+      setForm({ item_type: "photo", caption: "", date_of_item: "", who_was_there: "" });
+      onSaved?.();
+    } catch (err) {
+      setError(describeSaveError(err, "This memory could not be saved. Check your connection and try again."));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setError(""); }}>
       <DialogTrigger asChild>
         <Button size="sm" variant="outline" className="gap-1"><Plus className="w-3.5 h-3.5" /> Add Memory</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>Add to Memory Box</DialogTitle></DialogHeader>
         <div className="space-y-3 mt-2">
+          {/* Say it plainly: there is no file upload in KinCare yet, so a carer
+              choosing "photo" is never left wondering where the photo went. */}
+          <p className="text-[11px] text-muted-foreground bg-muted rounded-lg p-2.5">
+            Attaching a photo or file is not available yet — this saves the details of the
+            memory only. Keep the original photo safe on your device for now.
+          </p>
           <div>
             <Label className="text-xs">Type</Label>
             <Select value={form.item_type} onValueChange={(v) => setForm((p) => ({ ...p, item_type: v }))}>
@@ -271,6 +298,7 @@ function AddMemoryDialog({ childId, onSaved }) {
             <Label className="text-xs">Who Was There</Label>
             <Input value={form.who_was_there} onChange={(e) => setForm((p) => ({ ...p, who_was_there: e.target.value }))} />
           </div>
+          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
           <Button onClick={handleSave} disabled={!form.caption || saving} className="w-full">
             {saving ? "Saving..." : "Add Memory"}
           </Button>
@@ -283,6 +311,7 @@ function AddMemoryDialog({ childId, onSaved }) {
 function ThingsAboutMeEditor({ childId, data, onSaved }) {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const [form, setForm] = useState({
     loves: "", finds_hard: "", what_helps_when_upset: "", proud_of: "",
     favourite_foods: "", food_allergies: "", bedtime_routine: "", comfort_items: "",
@@ -301,14 +330,20 @@ function ThingsAboutMeEditor({ childId, data, onSaved }) {
 
   const handleSave = async () => {
     setSaving(true);
-    if (data) {
-      await api.entities.ThingsAboutMe.update(data.id, form);
-    } else {
-      await api.entities.ThingsAboutMe.create({ child_id: childId, ...form });
+    setError("");
+    try {
+      if (data) {
+        await api.entities.ThingsAboutMe.update(data.id, form);
+      } else {
+        await api.entities.ThingsAboutMe.create({ child_id: childId, ...form });
+      }
+      setEditing(false);
+      onSaved?.();
+    } catch (err) {
+      setError(describeSaveError(err, "These details could not be saved. Check your connection and try again."));
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
-    setEditing(false);
-    onSaved?.();
   };
 
   const fields = [
@@ -349,8 +384,9 @@ function ThingsAboutMeEditor({ childId, data, onSaved }) {
           />
         </div>
       ))}
+      {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
       <div className="flex gap-2">
-        <Button onClick={() => setEditing(false)} variant="outline" className="flex-1">Cancel</Button>
+        <Button onClick={() => { setEditing(false); setError(""); }} variant="outline" className="flex-1">Cancel</Button>
         <Button onClick={handleSave} disabled={saving} className="flex-1">{saving ? "Saving..." : "Save"}</Button>
       </div>
     </div>

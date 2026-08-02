@@ -31,12 +31,18 @@ const Spinner = () => (
   </div>
 );
 
-// Gate the authenticated app; bounce signed-out users to /login, preserving target.
+// Gate the authenticated app. A signed-out visitor landing on the ROOT gets the
+// public landing page (otherwise /welcome is unreachable and the front door of
+// the product is a bare login form); a signed-out deep link goes to /login with
+// the target preserved.
 function RequireAuth({ children }) {
   const { isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
   if (isLoading) return <Spinner />;
   if (!isAuthenticated) {
+    if (location.pathname === '/') {
+      return <Navigate to="/welcome" replace />;
+    }
     return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />;
   }
   return children;

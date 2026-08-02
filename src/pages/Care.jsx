@@ -11,6 +11,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Pill, Calendar, AlertTriangle, Activity, Plus } from "lucide-react";
 import moment from "moment";
 import HealthDisclaimer from "../components/HealthDisclaimer";
+import NoChildYet from "../components/NoChildYet";
+import { describeSaveError } from "@/lib/saveError";
 
 export default function Care() {
   const [children, setChildren] = useState([]);
@@ -49,6 +51,10 @@ export default function Care() {
 
   if (loading) {
     return <div className="flex items-center justify-center h-[60vh]"><div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" /></div>;
+  }
+
+  if (children.length === 0) {
+    return <NoChildYet what="A health record" />;
   }
 
   return (
@@ -206,20 +212,27 @@ function EmptyState({ text }) {
 function AddMedicationDialog({ childId, onSaved }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const [form, setForm] = useState({ name: "", dose: "", frequency: "", times: "", route: "oral", prescribing_doctor: "", start_date: "", stock_count: "", special_instructions: "", is_active: true });
 
   const handleSave = async () => {
     if (!form.name || !form.dose) return;
     setSaving(true);
-    await api.entities.Medication.create({ child_id: childId, ...form, stock_count: form.stock_count ? parseInt(form.stock_count) : undefined });
-    setSaving(false);
-    setOpen(false);
-    setForm({ name: "", dose: "", frequency: "", times: "", route: "oral", prescribing_doctor: "", start_date: "", stock_count: "", special_instructions: "", is_active: true });
-    onSaved?.();
+    setError("");
+    try {
+      await api.entities.Medication.create({ child_id: childId, ...form, stock_count: form.stock_count ? parseInt(form.stock_count) : undefined });
+      setOpen(false);
+      setForm({ name: "", dose: "", frequency: "", times: "", route: "oral", prescribing_doctor: "", start_date: "", stock_count: "", special_instructions: "", is_active: true });
+      onSaved?.();
+    } catch (err) {
+      setError(describeSaveError(err, "This medication could not be saved. Check your connection and try again."));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setError(""); }}>
       <DialogTrigger asChild><Button size="sm" variant="outline" className="gap-1"><Plus className="w-3.5 h-3.5" /> Add</Button></DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>Add Medication</DialogTitle></DialogHeader>
@@ -236,6 +249,7 @@ function AddMedicationDialog({ childId, onSaved }) {
             <div><Label className="text-xs">Stock (units)</Label><Input type="number" value={form.stock_count} onChange={(e) => setForm((p) => ({ ...p, stock_count: e.target.value }))} /></div>
           </div>
           <div><Label className="text-xs">Special Instructions</Label><Textarea value={form.special_instructions} onChange={(e) => setForm((p) => ({ ...p, special_instructions: e.target.value }))} placeholder="Must be given with food..." /></div>
+          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
           <Button onClick={handleSave} disabled={!form.name || !form.dose || saving} className="w-full">{saving ? "Saving..." : "Add Medication"}</Button>
         </div>
       </DialogContent>
@@ -246,20 +260,27 @@ function AddMedicationDialog({ childId, onSaved }) {
 function AddAppointmentDialog({ childId, onSaved }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const [form, setForm] = useState({ provider_name: "", specialty: "", appointment_date: "", appointment_time: "", location: "", purpose: "" });
 
   const handleSave = async () => {
     if (!form.provider_name || !form.appointment_date) return;
     setSaving(true);
-    await api.entities.HealthAppointment.create({ child_id: childId, ...form });
-    setSaving(false);
-    setOpen(false);
-    setForm({ provider_name: "", specialty: "", appointment_date: "", appointment_time: "", location: "", purpose: "" });
-    onSaved?.();
+    setError("");
+    try {
+      await api.entities.HealthAppointment.create({ child_id: childId, ...form });
+      setOpen(false);
+      setForm({ provider_name: "", specialty: "", appointment_date: "", appointment_time: "", location: "", purpose: "" });
+      onSaved?.();
+    } catch (err) {
+      setError(describeSaveError(err, "This appointment could not be saved. Check your connection and try again."));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setError(""); }}>
       <DialogTrigger asChild><Button size="sm" variant="outline" className="gap-1"><Plus className="w-3.5 h-3.5" /> Add</Button></DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>Add Appointment</DialogTitle></DialogHeader>
@@ -272,6 +293,7 @@ function AddAppointmentDialog({ childId, onSaved }) {
           </div>
           <div><Label className="text-xs">Location</Label><Input value={form.location} onChange={(e) => setForm((p) => ({ ...p, location: e.target.value }))} /></div>
           <div><Label className="text-xs">Purpose</Label><Textarea value={form.purpose} onChange={(e) => setForm((p) => ({ ...p, purpose: e.target.value }))} /></div>
+          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
           <Button onClick={handleSave} disabled={!form.provider_name || !form.appointment_date || saving} className="w-full">{saving ? "Saving..." : "Add Appointment"}</Button>
         </div>
       </DialogContent>
@@ -282,20 +304,27 @@ function AddAppointmentDialog({ childId, onSaved }) {
 function AddIncidentDialog({ childId, onSaved }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const [form, setForm] = useState({ incident_type: "other", occurred_at: "", description: "", who_was_present: "", response_taken: "", who_was_notified: "", severity: "low" });
 
   const handleSave = async () => {
     if (!form.description || !form.occurred_at) return;
     setSaving(true);
-    await api.entities.Incident.create({ child_id: childId, ...form });
-    setSaving(false);
-    setOpen(false);
-    setForm({ incident_type: "other", occurred_at: "", description: "", who_was_present: "", response_taken: "", who_was_notified: "", severity: "low" });
-    onSaved?.();
+    setError("");
+    try {
+      await api.entities.Incident.create({ child_id: childId, ...form });
+      setOpen(false);
+      setForm({ incident_type: "other", occurred_at: "", description: "", who_was_present: "", response_taken: "", who_was_notified: "", severity: "low" });
+      onSaved?.();
+    } catch (err) {
+      setError(describeSaveError(err, "This incident could not be saved. Check your connection and try again."));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setError(""); }}>
       <DialogTrigger asChild><Button size="sm" variant="outline" className="gap-1 text-destructive border-destructive/20"><Plus className="w-3.5 h-3.5" /> Log Incident</Button></DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>Log Incident</DialogTitle></DialogHeader>
@@ -328,6 +357,7 @@ function AddIncidentDialog({ childId, onSaved }) {
           <div><Label className="text-xs">Who Was Present</Label><Input value={form.who_was_present} onChange={(e) => setForm((p) => ({ ...p, who_was_present: e.target.value }))} /></div>
           <div><Label className="text-xs">Response Taken</Label><Textarea value={form.response_taken} onChange={(e) => setForm((p) => ({ ...p, response_taken: e.target.value }))} /></div>
           <div><Label className="text-xs">Who Was Notified</Label><Input value={form.who_was_notified} onChange={(e) => setForm((p) => ({ ...p, who_was_notified: e.target.value }))} /></div>
+          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
           <Button onClick={handleSave} disabled={!form.description || !form.occurred_at || saving} className="w-full">{saving ? "Saving..." : "Log Incident"}</Button>
         </div>
       </DialogContent>

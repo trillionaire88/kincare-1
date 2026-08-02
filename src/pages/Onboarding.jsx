@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Heart, BookOpen, Activity, Shield } from "lucide-react";
 import { LEGAL } from "@/config/app";
+import { describeSaveError } from "@/lib/saveError";
 
 const STEPS = [
   {
@@ -43,24 +44,33 @@ export default function Onboarding({ onComplete }) {
   const [step, setStep] = useState(0);
   const [consent, setConsent] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const isLast = step === STEPS.length - 1;
   const current = STEPS[step];
   const Icon = current.icon;
 
+  // "Agree & Get Started" writes the click-to-accept consent record before it
+  // lets anyone in. If that write fails it must SAY so: dismissing the overlay
+  // anyway would drop the carer into the app with no proof of consent stored,
+  // and the overlay would simply reappear on the next load with no explanation.
   const handleComplete = async () => {
     if (!consent) return;
     setSaving(true);
+    setError("");
     try {
-      const user = await api.auth.me();
-      if (user) {
-        // Record click-to-accept consent (timestamp + version) so it is provable.
-        await api.auth.updateMe({
-          onboarding_complete: true,
-          terms_accepted_at: new Date().toISOString(),
-          terms_version: LEGAL.termsVersion,
-        });
-      }
+      await api.auth.updateMe({
+        onboarding_complete: true,
+        terms_accepted_at: new Date().toISOString(),
+        terms_version: LEGAL.termsVersion,
+      });
       onComplete?.();
+    } catch (err) {
+      setError(
+        describeSaveError(
+          err,
+          "We could not record that you agreed, so nothing was saved. Check your connection and try again.",
+        ),
+      );
     } finally {
       setSaving(false);
     }
@@ -113,6 +123,9 @@ export default function Onboarding({ onComplete }) {
               <a href="/legal/privacy" target="_blank" rel="noopener noreferrer" className="text-primary underline">Privacy Policy</a>, and I confirm I have legal authority to manage records for any child I add.
             </span>
           </label>
+        )}
+        {error && (
+          <p role="alert" className="text-xs text-destructive text-center max-w-sm mx-auto">{error}</p>
         )}
         <Button
           className="w-full"

@@ -1,12 +1,21 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { CONTACT } from "@/config/app";
 
 export default function PrivacyPolicy() {
+  // Mounted at /settings/privacy inside the signed-in app and at /legal/privacy
+  // for visitors coming from the landing page or login screen. Back must follow
+  // the door they came in by, not always point at the signed-in settings screen.
+  const isPublic = useLocation().pathname.startsWith("/legal");
+
   return (
     <div className="pb-8">
       <div className="sticky top-0 bg-card border-b border-border px-4 py-3 flex items-center gap-3 z-10">
-        <Link to="/settings" className="p-1 rounded-lg hover:bg-muted">
+        <Link
+          to={isPublic ? "/welcome" : "/settings"}
+          aria-label={isPublic ? "Back to the KinCare home page" : "Back to settings"}
+          className="p-1 rounded-lg hover:bg-muted"
+        >
           <ArrowLeft className="w-5 h-5 text-foreground" />
         </Link>
         <h1 className="text-base font-semibold text-foreground">Privacy Policy</h1>
