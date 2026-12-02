@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
 import { api } from "@/api/client";
+import { describeSaveError } from "@/lib/save-error";
 import ChildContext from "../components/ChildContext";
+import NoChildYet from "../components/NoChildYet";
+import LoadFailed from "../components/LoadFailed";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,8 +14,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Scale, MapPin, MessageSquare, Plus, Clock } from "lucide-react";
 import moment from "moment";
 import LegalDisclaimer from "../components/LegalDisclaimer";
-import NoChildYet from "../components/NoChildYet";
-import { describeSaveError } from "@/lib/saveError";
 
 export default function CourtCase() {
   const [children, setChildren] = useState([]);
@@ -21,36 +22,65 @@ export default function CourtCase() {
   const [contactVisits, setContactVisits] = useState([]);
   const [caseworkerNotes, setCaseworkerNotes] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [tab, setTab] = useState("court");
 
+  const loadChildren = () => {
+    setLoading(true);
+    setLoadFailed(false);
+    return api.entities.Child.list("-created_date")
+      .then((data) => {
+        setChildren(data);
+        if (data.length > 0) setSelectedChildId(data[0].id);
+      })
+      .catch(() => setLoadFailed(true))
+      .finally(() => setLoading(false));
+  };
+
   useEffect(() => {
-    api.entities.Child.list("-created_date").then((data) => {
-      setChildren(data);
-      if (data.length > 0) setSelectedChildId(data[0].id);
-      setLoading(false);
-    });
+    loadChildren();
   }, []);
 
   const loadData = async () => {
     if (!selectedChildId) return;
-    const [courts, visits, notes] = await Promise.all([
-      api.entities.CourtDate.filter({ child_id: selectedChildId }, "-hearing_date"),
-      api.entities.ContactVisit.filter({ child_id: selectedChildId }, "-visit_date"),
-      api.entities.CaseworkerNote.filter({ child_id: selectedChildId }, "-communication_date"),
-    ]);
-    setCourtDates(courts);
-    setContactVisits(visits);
-    setCaseworkerNotes(notes);
+    try {
+      const [courts, visits, notes] = await Promise.all([
+        api.entities.CourtDate.filter({ child_id: selectedChildId }, "-hearing_date"),
+        api.entities.ContactVisit.filter({ child_id: selectedChildId }, "-visit_date"),
+        api.entities.CaseworkerNote.filter({ child_id: selectedChildId }, "-communication_date"),
+      ]);
+      setCourtDates(courts);
+      setContactVisits(visits);
+      setCaseworkerNotes(notes);
+    } catch {
+      setLoadFailed(true);
+    }
   };
 
   useEffect(() => { loadData(); }, [selectedChildId]);
+
+  // "Try again" has to re-run BOTH fetches. Court dates, contact visits and
+  // caseworker notes load in an effect keyed on selectedChildId, and a retry
+  // re-selects the same child, so re-running loadChildren alone would never
+  // re-fetch them: the error would clear and the screen would say "No court
+  // dates recorded" when in fact the fetch had failed.
+  const retryLoad = async () => {
+    setLoading(true);
+    setLoadFailed(false);
+    await Promise.all([loadChildren(), loadData()]);
+    setLoading(false);
+  };
 
   if (loading) {
     return <div className="flex items-center justify-center h-[60vh]"><div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" /></div>;
   }
 
+  if (loadFailed) {
+    return <LoadFailed onRetry={retryLoad} />;
+  }
+
   if (children.length === 0) {
-    return <NoChildYet what="A court and case record" />;
+    return <NoChildYet what="court dates, contact visits and caseworker communications" />;
   }
 
   return (
@@ -213,15 +243,15 @@ function AddCourtDateDialog({ childId, onSaved }) {
       setOpen(false);
       setForm({ court_name: "", hearing_date: "", hearing_time: "", location: "", matter_type: "care_and_protection", what_being_sought: "", legal_representatives: "" });
       onSaved?.();
-    } catch (err) {
-      setError(describeSaveError(err, "This court date could not be saved. Check your connection and try again."));
+    } catch (e) {
+      setError(describeSaveError(e));
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setError(""); }}>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild><Button size="sm" variant="outline" className="gap-1"><Plus className="w-3.5 h-3.5" /> Add</Button></DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>Add Court Date</DialogTitle></DialogHeader>
@@ -268,15 +298,15 @@ function AddContactVisitDialog({ childId, onSaved }) {
       setOpen(false);
       setForm({ visit_date: "", visit_time: "", location: "", attendees: "", supervisor_name: "", duration_minutes: "", child_before: "", child_during: "", child_after: "", concerns: "", notes: "" });
       onSaved?.();
-    } catch (err) {
-      setError(describeSaveError(err, "This visit could not be saved. Check your connection and try again."));
+    } catch (e) {
+      setError(describeSaveError(e));
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setError(""); }}>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild><Button size="sm" variant="outline" className="gap-1"><Plus className="w-3.5 h-3.5" /> Log Visit</Button></DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>Log Contact Visit</DialogTitle></DialogHeader>
@@ -315,15 +345,15 @@ function AddCaseworkerNoteDialog({ childId, onSaved }) {
       setOpen(false);
       setForm({ communication_date: moment().format("YYYY-MM-DD"), initiated_by: "carer", discussion_summary: "", actions_agreed: "" });
       onSaved?.();
-    } catch (err) {
-      setError(describeSaveError(err, "This communication could not be saved. Check your connection and try again."));
+    } catch (e) {
+      setError(describeSaveError(e));
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setError(""); }}>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild><Button size="sm" variant="outline" className="gap-1"><Plus className="w-3.5 h-3.5" /> Log</Button></DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>Log Communication</DialogTitle></DialogHeader>
