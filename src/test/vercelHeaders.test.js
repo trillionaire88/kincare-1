@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import { resolve } from 'node:path'
 
-const config = JSON.parse(readFileSync(fileURLToPath(new URL('../../vercel.json', import.meta.url)), 'utf8'))
+const config = JSON.parse(readFileSync(resolve(process.cwd(), 'vercel.json'), 'utf8'))
 
 function headersForAllRoutes() {
   const entry = (config.headers || []).find((h) => h.source === '/(.*)')
