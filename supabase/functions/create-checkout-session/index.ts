@@ -10,18 +10,17 @@
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_ANON_KEY - injected by Supabase
 import Stripe from 'https://esm.sh/stripe@16?target=deno'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { corsHeadersFor, isAllowedRedirect, parseAllowedOrigins } from '../_shared/origins.ts'
 
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-}
+// Optional secret ALLOWED_ORIGINS: comma-separated app origins (see _shared/origins.ts).
+const ALLOWED_ORIGINS = parseAllowedOrigins(Deno.env.get('ALLOWED_ORIGINS'))
 
 const PRICE_BY_PLAN: Record<string, string | undefined> = {
   pro: Deno.env.get('STRIPE_PRICE_PRO'),
 }
 
 Deno.serve(async (req) => {
+  const cors = corsHeadersFor(req.headers.get('Origin'), ALLOWED_ORIGINS)
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   try {
     const secret = Deno.env.get('STRIPE_SECRET_KEY')
@@ -41,6 +40,10 @@ Deno.serve(async (req) => {
     const { plan, successUrl, cancelUrl } = await req.json()
     const price = PRICE_BY_PLAN[plan]
     if (!price) throw new Error(`No Stripe price configured for plan "${plan}"`)
+    // Never let a caller send Stripe's redirect to an arbitrary site.
+    if (!isAllowedRedirect(successUrl, ALLOWED_ORIGINS) || !isAllowedRedirect(cancelUrl, ALLOWED_ORIGINS)) {
+      throw new Error('Invalid return URL')
+    }
 
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',

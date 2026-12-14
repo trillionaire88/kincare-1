@@ -23,15 +23,14 @@
 //
 // Secrets: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY (injected).
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { corsHeadersFor, parseAllowedOrigins } from '../_shared/origins.ts'
 
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-}
+// Optional secret ALLOWED_ORIGINS: comma-separated app origins (see _shared/origins.ts).
+const ALLOWED_ORIGINS = parseAllowedOrigins(Deno.env.get('ALLOWED_ORIGINS'))
 
+// CORS headers are added per request in Deno.serve below.
 const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 
 // ---------------------------------------------------------------------------
 // Codes: 10 characters from a 32-symbol alphabet with no 0/O/1/I lookalikes —
@@ -137,7 +136,15 @@ async function deleteFactor(userId: string, factorId: string) {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
+  const res = await handle(req)
+  for (const [k, v] of Object.entries(corsHeadersFor(req.headers.get('Origin'), ALLOWED_ORIGINS))) {
+    res.headers.set(k, v)
+  }
+  return res
+})
+
+async function handle(req: Request): Promise<Response> {
+  if (req.method === 'OPTIONS') return new Response('ok')
   try {
     const authHeader = req.headers.get('Authorization') ?? ''
     const jwt = authHeader.replace(/^Bearer\s+/i, '')
@@ -259,4 +266,4 @@ Deno.serve(async (req) => {
   } catch (err) {
     return json({ error: String((err as Error)?.message ?? err) }, 400)
   }
-})
+}
