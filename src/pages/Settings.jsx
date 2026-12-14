@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import SecuritySettings from "@/components/auth/SecuritySettings";
 import { useAuth } from "@/lib/AuthContext";
 import { describeSaveError } from "@/lib/saveError";
+import { deletionFailure } from "@/lib/accountDeletion";
 import { CONTACT } from "@/config/app";
 import {
   ChevronRight, FileText, Shield, Info, MessageSquare,
@@ -275,24 +276,40 @@ function ExportDataItem() {
 }
 
 function DeleteAccountItem() {
+  const { logout } = useAuth();
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [done, setDone] = useState(false);
+  // "" | "deleted" (account gone now) | "requested" (support will finish it)
+  const [done, setDone] = useState("");
   const [error, setError] = useState("");
+
+  const fileRequest = async () => {
+    const user = await api.auth.me();
+    await api.entities.AccountDeletionRequest.create({
+      user_email: user?.email,
+      requested_at: new Date().toISOString(),
+      status: "pending",
+    });
+    setDone("requested");
+  };
 
   const handleRequest = async () => {
     if (confirm !== "DELETE") return;
     setSubmitting(true);
     setError("");
     try {
-      const user = await api.auth.me();
-      await api.entities.AccountDeletionRequest.create({
-        user_email: user?.email,
-        requested_at: new Date().toISOString(),
-        status: "pending",
-      });
-      setDone(true);
+      try {
+        await api.auth.deleteAccount();
+        setDone("deleted");
+      } catch (deleteErr) {
+        const failure = deletionFailure(deleteErr);
+        if (failure.kind === "show") {
+          setError(failure.message);
+          return;
+        }
+        await fileRequest();
+      }
     } catch (err) {
       setError(describeSaveError(err, "Your request could not be submitted. Check your connection and try again, or email us via Contact Support."));
     } finally {
@@ -300,8 +317,13 @@ function DeleteAccountItem() {
     }
   };
 
+  const finish = () => {
+    setOpen(false);
+    if (done === "deleted") logout();
+  };
+
   return (
-    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setConfirm(""); setDone(false); setError(""); } }}>
+    <Dialog open={open} onOpenChange={(v) => { if (!v && done === "deleted") { finish(); return; } setOpen(v); if (!v) { setConfirm(""); setDone(""); setError(""); } }}>
       <DialogTrigger asChild>
         <button className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-muted/50 transition-colors">
           <div className="flex items-center gap-3">
@@ -313,7 +335,15 @@ function DeleteAccountItem() {
       </DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>Delete Account</DialogTitle></DialogHeader>
-        {done ? (
+        {done === "deleted" ? (
+          <div className="text-center py-6 space-y-3">
+            <p className="text-base font-semibold text-foreground">Account deleted</p>
+            <p className="text-sm text-muted-foreground">
+              Your account and all of its records have been permanently deleted, and any subscription has been cancelled.
+            </p>
+            <Button onClick={finish}>Close</Button>
+          </div>
+        ) : done === "requested" ? (
           <div className="text-center py-6 space-y-3">
             <p className="text-base font-semibold text-foreground">Request received</p>
             <p className="text-sm text-muted-foreground">
@@ -345,7 +375,7 @@ function DeleteAccountItem() {
               variant="destructive"
               className="w-full"
             >
-              {submitting ? "Submitting…" : "Request Account Deletion"}
+              {submitting ? "Deleting…" : "Delete My Account"}
             </Button>
           </div>
         )}

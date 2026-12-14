@@ -291,6 +291,15 @@ const auth = {
     },
   },
 
+  /**
+   * Permanently delete the signed-in carer's account and every record they own
+   * (see the delete-account edge function). Needs an aal2 session when the
+   * carer has an authenticator turned on.
+   */
+  deleteAccount() {
+    return functions.invoke('delete-account', { confirm: 'DELETE' })
+  },
+
   // ---- Account security log -------------------------------------------------
   security: {
     /**
