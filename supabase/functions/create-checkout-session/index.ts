@@ -11,6 +11,7 @@
 import Stripe from 'https://esm.sh/stripe@16?target=deno'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { corsHeadersFor, isAllowedRedirect, parseAllowedOrigins } from '../_shared/origins.ts'
+import { checkoutBlockReason, customerParams } from '../_shared/checkout.ts'
 
 // Optional secret ALLOWED_ORIGINS: comma-separated app origins (see _shared/origins.ts).
 const ALLOWED_ORIGINS = parseAllowedOrigins(Deno.env.get('ALLOWED_ORIGINS'))
@@ -45,11 +46,27 @@ Deno.serve(async (req) => {
       throw new Error('Invalid return URL')
     }
 
+    // Read billing state with the service role (these columns are webhook-owned).
+    const admin = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+      { auth: { persistSession: false } },
+    )
+    const { data: profile } = await admin
+      .from('profiles')
+      .select('plan, subscription_status, stripe_customer_id')
+      .eq('id', user.id)
+      .maybeSingle()
+    const blocked = checkoutBlockReason(profile)
+    if (blocked) {
+      return new Response(JSON.stringify({ error: blocked }), { status: 409, headers: { ...cors, 'Content-Type': 'application/json' } })
+    }
+
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       line_items: [{ price, quantity: 1 }],
       currency: 'aud',
-      customer_email: user.email,
+      ...customerParams(profile, user.email),
       client_reference_id: user.id,
       metadata: { user_id: user.id, plan },
       // Copy identity onto the Subscription object so later lifecycle events
@@ -63,7 +80,10 @@ Deno.serve(async (req) => {
       headers: { ...cors, 'Content-Type': 'application/json' },
     })
   } catch (err) {
-    return new Response(JSON.stringify({ error: String(err?.message ?? err) }), {
+    // Keep Stripe/config details in the function logs, not in the browser.
+    console.error('create-checkout-session failed', err)
+    const known = err?.message === 'Invalid return URL' ? 'Invalid return URL' : 'Checkout could not be started. Please try again.'
+    return new Response(JSON.stringify({ error: known }), {
       status: 400,
       headers: { ...cors, 'Content-Type': 'application/json' },
     })
