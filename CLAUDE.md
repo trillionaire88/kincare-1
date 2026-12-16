@@ -61,7 +61,9 @@ confirm all are green. For backend changes also run the RLS probe (below).
   JWT-authed, price from env), `stripe-webhook` (signature-verified, idempotent,
   the sole source of entitlement), and `mfa-recovery-codes` (service-role; hashes,
   issues and burns recovery codes — the only writer of `mfa_recovery_codes`, which
-  has FORCE RLS and zero policies). Never grant entitlement from the client.
+  has FORCE RLS and zero policies), and `delete-account` (cancels the carer's Stripe
+  subscription, then deletes the auth user; every table cascades from `auth.users`;
+  needs aal2 when an authenticator is enrolled). Never grant entitlement from the client.
 - **Prove the security model** after any migration/RLS change:
   `supabase start && supabase db reset` then
   `SUPABASE_URL=… SUPABASE_ANON_KEY=… node supabase/tests/rls_probe.mjs` (expect 14/14).
