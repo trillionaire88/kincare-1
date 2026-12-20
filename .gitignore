@@ -31,3 +31,9 @@ coverage
 
 .env
 .vite
+# Android signing keys for the Google Play app: never commit
+*.keystore
+*.jks
+twa/android/app/build/
+twa/android/.gradle/
+twa/android/build/
