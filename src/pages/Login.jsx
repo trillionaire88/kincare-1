@@ -64,8 +64,7 @@ export default function Login() {
 
         {!isBackendConfigured() && (
           <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900">
-            Backend is not configured yet. Set <code>VITE_SUPABASE_URL</code> and{' '}
-            <code>VITE_SUPABASE_ANON_KEY</code> to enable sign-in.
+            Sign-in isn&apos;t open yet, so you can&apos;t sign in or create an account just now. Please check back soon.
           </div>
         )}
 
