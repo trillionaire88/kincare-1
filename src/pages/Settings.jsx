@@ -1,3 +1,4 @@
+import { buildPrintableRecord } from "@/lib/printableRecord";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "@/api/client";
@@ -203,8 +204,8 @@ function ExportDataItem() {
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
 
-  const handleExport = async () => {
-    setExporting(true);
+  const handleExport = async (kind = "json") => {
+    setExporting(kind);
     setError("");
     try {
       const user = await api.auth.me();
@@ -230,11 +231,17 @@ function ExportDataItem() {
         exported_by: user?.email,
         children, dailyLogs, medications, medicationAdministrations, appointments, incidents, courtDates, visits, caseworkerNotes, chapters, memories, thingsAboutMe, careTeamContacts, householdMembers, carerWellbeing,
       };
-      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
+      const day = new Date().toISOString().slice(0, 10);
+      const blob = kind === "print"
+        ? new Blob([buildPrintableRecord(exportData, {
+            exportedBy: user?.full_name || user?.email,
+            exportedAt: new Date().toLocaleString("en-AU", { dateStyle: "long", timeStyle: "short" }),
+          })], { type: "text/html" })
+        : new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `kincare-export-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = kind === "print" ? `kincare-record-${day}.html` : `kincare-export-${day}.json`;
       a.click();
       URL.revokeObjectURL(url);
       setOpen(false);
@@ -266,8 +273,15 @@ function ExportDataItem() {
             This is your right under the Australian Privacy Act and GDPR. The file will download to your device and is not sent anywhere.
           </p>
           {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
-          <Button onClick={handleExport} disabled={exporting} className="w-full">
-            {exporting ? "Preparing export…" : "Download My Data"}
+          <Button onClick={() => handleExport("print")} disabled={!!exporting} className="w-full">
+            {exporting === "print" ? "Preparing record…" : "Download a printable record"}
+          </Button>
+          <p className="text-xs text-muted-foreground">
+            A readable document for each child that you can open in any browser, then print or save as a PDF
+            to hand to a caseworker, new carer or doctor.
+          </p>
+          <Button onClick={() => handleExport("json")} disabled={!!exporting} variant="outline" className="w-full">
+            {exporting === "json" ? "Preparing export…" : "Download all data (JSON)"}
           </Button>
         </div>
       </DialogContent>

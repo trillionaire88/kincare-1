@@ -46,7 +46,7 @@ const FAQS = [
   },
   {
     q: "How do I export my data?",
-    a: "Go to Settings › Account › Export My Data. This downloads all your KinCare records as a JSON file to your device. This supports your rights under the Australian Privacy Act and GDPR."
+    a: "Go to Settings › Account › Export My Data. You can download a printable record for each child (open it in your browser, then print or save it as a PDF) or all your KinCare records as a JSON file. This supports your rights under the Australian Privacy Act and GDPR."
   },
   {
     q: "How do I delete my account?",
