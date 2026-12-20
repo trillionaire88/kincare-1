@@ -1,0 +1,43 @@
+{
+  "packageId": "au.kincare.app",
+  "host": "kincare-jade.vercel.app",
+  "name": "KinCare",
+  "launcherName": "KinCare",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#0d9488",
+  "themeColorDark": "#0d9488",
+  "navigationColor": "#0d9488",
+  "navigationColorDark": "#0d9488",
+  "navigationDividerColor": "#0d9488",
+  "navigationDividerColorDark": "#0d9488",
+  "backgroundColor": "#fbfdfc",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://kincare-jade.vercel.app/icons/icon-512.png",
+  "maskableIconUrl": "https://kincare-jade.vercel.app/icons/maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "android"
+  },
+  "appVersionName": "1.0.0",
+  "appVersion": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://kincare-jade.vercel.app/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://kincare-jade.vercel.app/",
+  "minSdkVersion": 24,
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": []
+}
